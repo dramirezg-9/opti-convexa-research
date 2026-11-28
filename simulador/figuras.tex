@@ -1,0 +1,24 @@
+% Figuras generadas por simulador/figuras.py (una por pregunta). Requiere \usepackage{graphicx} en el preámbulo.
+\begin{figure}[htp]
+\centering
+\includegraphics[width=\linewidth]{simulador/figuras/fig_autoconc.pdf}
+\caption{Pregunta 1. (a)--(c): $f=-\ell_X$ como función de la posición de un átomo, con lo demás fijo, en el contraejemplo de la Proposición~\ref{prop:contra} y en la mezcla de Newton de los datos separados ($d=1$, $n=500$, semilla 0); en gris $f''<0$, en los círculos $f''=0$ con $f'''\ne0$, y el cociente de autoconcordancia de $-n\ell_X$ queda $\le1$ en la dirección de pesos $e_j-p$ pero no está acotado en la posición. (d)--(e): Newton puro sobre $\tilde\ell$ desde Frank--Wolfe más fusión en los tres conjuntos de $d=1$ de la Tabla~\ref{tab:kant}: el test $h_t\le1/2$ (círculo grande) pasa cuando el error ya cae cuadráticamente, y con la $|D^3\tilde\ell|$ medida en $z_t$ en lugar de $M$ (punteado, una cota inferior que no da un test válido) $h_t$ baja de $5\cdot10^2$ a $8\cdot10^3$ veces pero el test pasa a lo más una iteración antes.}\label{fig:autoconc}
+\end{figure}
+
+\begin{figure}[htp]
+\centering
+\includegraphics[width=\linewidth]{simulador/figuras/fig_pesos.pdf}
+\caption{Pregunta 2. Mejor brecha de dualidad exacta (Proposición~\ref{prop:brecha}) obtenida hasta cada iteración por los métodos de pesos en la grilla ($n=500$ y 200 puntos en $d=1$, $n=400$ y $25^2$ en $d=2$, $n=300$ y $10^3$ en $d=3$), mediana (línea) y rango (sombra) sobre las semillas 0 a 4, hasta brecha $10^{-7}$ o 20000 iteraciones. La banda gris es el rango sobre las semillas del margen $1-\max_{j\notin\operatorname{supp}}D_{\pi,X}(y_j)$ de la solución de referencia, y las marcas de arriba, la iteración desde la cual el soporte coincide con el de la referencia.}\label{fig:pesos}
+\end{figure}
+
+\begin{figure}[htp]
+\centering
+\includegraphics[width=\linewidth]{simulador/figuras/fig_kfijo.pdf}
+\caption{Pregunta 3 en $d=1$ ($n=500$, semilla 0). (a)--(c): $\ell_{\mathrm{NPMLE}}-\ell$ al final de cada uno de los 20 reinicios desde $k$ datos al azar (semillas 0 a 19), con las reglas de parada de la Tabla~\ref{tab:kfijo}; arriba, cuántos quedan a menos de $10^{-6}$ del mejor $\ell$ hallado para ese $k$, y ``diverge'' agrupa las corridas con $\ell$ no finito. (d): brecha fina del mejor reinicio de EM: máximo de $D-1$ sobre la grilla fina, refinado por ascenso local; es una cota inferior de $\sup D-1$, no un certificado riguroso (hueco: $\le0$, pasa el test en la grilla fina refinada; si es $>0$, el reinicio no es el NPMLE).}\label{fig:kfijo}
+\end{figure}
+
+\begin{figure}[htp]
+\centering
+\includegraphics[width=\linewidth]{simulador/figuras/fig_atomos.pdf}
+\caption{Pregunta 4. Número de átomos del NPMLE ajustado (óptimo exacto en la grilla por conjunto activo, luego fusión de los pesos $>10^{-3}$; semilla 0, una muestra por $n$) en la grilla gruesa (relleno) y la fina (hueco), unidas por un trazo vertical. En $d=1$ los conteos quedan dos órdenes de magnitud bajo $32L^2$ (discontinua); en $d\ge2$ el cambio con la grilla es tan grande como el cambio con $n$, y la curva $(\log n)^d$, con constante 1, solo da la escala.}\label{fig:atomos}
+\end{figure}

@@ -1,0 +1,274 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noquoting,es-nodecimaldot,es-tabla]{babel}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{booktabs,longtable,array}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+% Huecos que solo los autores pueden llenar. Quitar antes de entregar.
+\newcommand{\pendiente}[1]{\textcolor{red!75!black}{[\textsc{Completar:} #1]}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\setlength{\emergencystretch}{2em}
+
+\title{Bitácora de investigación, uso de IA y trabajo en pareja\\[4pt]\large El NPMLE de mezclas gaussianas}
+\author{Diego Ramírez \and Carlos Castillo}
+\date{Curso de Optimización Convexa\\[2pt] 27 de noviembre de 2026}
+
+\begin{document}
+\maketitle
+
+\section{Alcance}
+
+Usamos una sola herramienta de IA: Claude Code (Anthropic), con el modelo Claude Fable 5.2 en la sesión principal y subagentes Claude Opus para tareas delegadas. Todo el uso ocurrió en una única sesión, del 21 al 27 de noviembre de 2026, y todas las instrucciones las dio Diego Ramírez. Carlos Castillo no usó herramientas de IA.
+
+Esta bitácora se construyó a partir de la transcripción de esa sesión, así que registra las interacciones de Diego con la herramienta y lo que la herramienta hizo. No registra por sí sola el trabajo que hicimos fuera de ella: lectura de los artículos, discusiones entre nosotros y la revisión a mano de las demostraciones. Ese trabajo está en la Sección~\ref{sec:pareja}, escrito por nosotros.
+
+La transcripción está en el Anexo~A (archivo \texttt{bitacora/transcripcion.md}, más de 200 entradas numeradas). Contiene cada mensaje de Diego, cada respuesta de texto de la herramienta y cada informe que un subagente devolvió. No contiene las llamadas a herramientas ni su salida (comandos, compilaciones, archivos leídos), ni el trabajo interno de los subagentes, ni dos resúmenes automáticos que la herramienta generó al agotar su contexto. Se quitaron un intercambio sobre otro repositorio, ajeno al proyecto, y las direcciones de correo. En las tablas, la columna \emph{Anexo} da el número de entrada del mensaje de Diego, y las respuestas son las entradas que siguen. Las horas son de Colombia.
+
+Los productos de la sesión son el artículo (\texttt{proyecto.tex}), las notas y apéndice (\texttt{apendice.tex}), el simulador (\texttt{simulador/}), la formalización (\texttt{npmle\_lean/}) y las notas de lectura (\texttt{notes.md}). Las citas como~[PS25] son las del artículo, y~[PS25] es el de Polyanskiy y Sellke.
+
+\section{Registro de interacciones}
+
+Dividimos las interacciones en tres grupos: redacción del documento, que incluye lectura y búsqueda de literatura, formalización en Lean, y simulador y experimentos. En todas, la herramienta es Claude Code y el integrante responsable es Diego.
+
+\subsection{Redacción, lectura y literatura}
+
+\begin{longtable}{@{}L{1.7cm}L{1.1cm}L{5.9cm}L{6.4cm}@{}}
+\toprule
+Fecha & Anexo & Instrucción & Respuesta \\
+\midrule
+\endhead
+21 nov 19:40 & 1, 4 & Tomar notas mientras Diego lee~[PS25]. ¿Las condiciones de optimalidad se generalizan a $\mathbb{R}^d$? ¿$D_{\pi,X}$ es una derivada de Fréchet? & Notas en \texttt{notes.md}. Un argumento propio de que la derivada es de Fréchet en variación total, marcado como no tomado del artículo. \\
+23 nov 08:35 & 7 & ¿El Teorema~1.3(B) excluye puntos de transición? & No los excluye. Argumento de conexidad, propio de la IA, de que existen. Avisó que leyó el Lema~C.5 solo en parte. \\
+26 nov 19:23 & 10 & Esqueleto en \TeX\ del proyecto, con explicaciones y declaración de uso de IA. & \texttt{proyecto.tex}, 13 páginas, con pruebas cortas y marcas de lo no verificado. \\
+27 nov 15:32 & 14, 16 & Reescribir con el estilo de las tareas de Diego. & Versión de 11 páginas, sin anuncios ni resúmenes. \\
+27 nov 15:41 & 18 & Comentarios de Carlos: falta la independencia en el modelo, y si la prueba de existencia vale en toda dimensión. & Cambios aplicados. La IA encontró que a la prueba de existencia le faltaba un paso (la cota inferior de $P_\pi(x_i)$ para la continuidad). \\
+27 nov 15:55 & 26--30 & Escribir en el \TeX\ las demostraciones que faltan. & Pruebas nuevas: vector ajustado único y a lo más $n$ átomos, dualidad fuerte, entre otras. 14 páginas. \\
+27 nov 16:08 & 38 & Subagente con búsqueda: ¿hay autoconcordancia para Newton? & Negativo: no hay autoconcordancia en las posiciones, con contraejemplo. Propuso un criterio de Kantorovich. \\
+27 nov 16:13 & 40 & Subagente: cotas de $|\operatorname{supp}(\hat\pi)|$ en $d=2,3$. & Solo hay cota para el NPMLE restringido a un cubo (preprint de Han, Shen y Wu). Sin restricción, nada mejor que $n$. \\
+27 nov 16:24 & 46, 47 & Incluir Kantorovich y las cotas del soporte, y citar el preprint de Wang. & Sección de la pregunta teórica y de dimensión alta. 17 páginas. \\
+27 nov 16:35 & 50, 55 & Subagente con búsqueda: PDHG para la pregunta 2. Añadirlo al documento. & Teorema de Chambolle--Pock, brecha exacta, pasos en forma cerrada, reinicios. PDHG puede sustituir a Frank--Wolfe solo en una variante, no a Newton. \\
+27 nov 17:36 & 86 & El documento tiene pocas pruebas: incluir los resultados principales de~[PS25]. & Pruebas del lema de conteo de ceros, unicidad, Teorema~1.3, cota de átomos, grilla, certificado y esfera. \\
+27 nov 17:49 & 91, 93 & ¿Qué cubrimos de la propuesta? Subagentes para lo que falta. & Lista de lo cubierto y lo pendiente. Respuesta a la pregunta 3 y conclusiones. \\
+27 nov 18:00 & 97, 98 & Reemplazar las tablas de resultados por gráficas, y que sea breve. & Cuatro figuras y una sección corta. \\
+27 nov 18:20 & 115 & Reescribir con el estilo de tareas y mover las pruebas básicas a un apéndice aparte. & Documento reescrito y un apéndice de 12 pruebas. \\
+27 nov 20:46 & 141, 149 & ¿Qué ideas da el artículo de Zhang, Cui, Sen y Toh? Citar el crecimiento del dual. & Siete ideas. Proposición de crecimiento cuadrático del dual, global, con un factor $1/2$ que el artículo omite. \\
+27 nov 20:55 & 149 & Subagente que juzgue el proyecto con la rúbrica. & 47 páginas contra un máximo de 10, sobreatribución de resultados clásicos, una proposición mal atribuida, una cita sin verificar. \\
+27 nov 21:12 & 154 & Comentarios de Carlos, sección por sección, y el replanteamiento en tres preguntas. Reescribir a 10 páginas, con solo las pruebas nuestras. & Artículo de 10 páginas y apéndice de 50 con todo lo demás. \\
+27 nov 21:46 & 169 & Etiqueta para resultados nuevos. & Etiqueta [Nuevo] en cinco resultados, definida como ``no tomado de una referencia''. \\
+27 nov 21:50 & 171--176, 182, 195, 197 & Qué pide la rúbrica de la bitácora, y construirla. Aportes de cada uno y tabla de verificación. & Este documento y el Anexo~A. \\
+27 nov 22:09 & 179, 193 & Tercera ronda de Carlos: incorporar sus 23 notas. & Un subagente preparó las pruebas (modelo heterocedástico, identificación finita, certificado continuo, comparación con~[PS25, Prop.~D.1]) y otro las integró en el artículo y el apéndice. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Formalización en Lean}
+
+En todas las tandas el flujo fue el mismo: un subagente escribe las pruebas, otro subagente independiente audita axiomas, hipótesis y correspondencia con el texto, y el documento se actualiza solo con lo que el auditor confirma.
+
+\begin{longtable}{@{}L{1.7cm}L{1.1cm}L{5.9cm}L{6.4cm}@{}}
+\toprule
+Fecha & Anexo & Instrucción & Respuesta \\
+\midrule
+\endhead
+27 nov 15:51 & 20--24 & Instalar Lean y formalizar las demostraciones con un subagente. & Lean~4 con Mathlib instalado. 12 enunciados de la versión discreta (\texttt{Basic.lean}). \\
+27 nov 16:05 & 35 & Otro subagente que revise los axiomas de cada prueba. & Ningún teorema falso ni vacío. Correcciones a la descripción en el documento. \\
+27 nov 16:56 & 57 & Lo más fácil de lo que falta, con auditor. & 23 teoremas (\texttt{Extra.lean}): dualidad fuerte, brecha, autoconcordancia en los pesos. \\
+27 nov 16:58 & 59, 61 & ¿Por qué son difíciles los teoremas de~[PS25]? ¿Hay repositorios o axiomatizaciones que ayuden? & Explicación. Mathlib tiene más de lo que la IA creía, y conviene usar hipótesis explícitas en vez de axiomas. \\
+27 nov 17:08 & 70 & No degeneración, fórmulas y contraejemplo, con auditor. & \texttt{Nondeg.lean} y \texttt{Contra.lean}: rango y contraejemplo completos. \\
+27 nov 17:22 & 74 & Usar una etiqueta Lean en vez de la de IA donde esté probado. & Etiqueta [Lean], solo donde el enunciado completo está verificado. \\
+27 nov 17:26 & 79, 81 & ¿Por qué nada en medidas de $\mathbb{R}^d$? Lanzar ese bloque. & \texttt{Measure.lean}: existencia y condiciones de optimalidad para medidas. \\
+27 nov 17:56 & 95, 110 & Cerrar las condiciones de Lindsay, los cierres discretos y el Teorema~1.3(A). Luego la unicidad. & \texttt{Close.lean} y \texttt{Unique.lean}: unicidad del NPMLE en $d=1$. \\
+27 nov 18:03 & 102 & Evaluar qué resultados con etiqueta de IA pueden pasar a Lean. & Plan en tres tandas. \\
+27 nov 18:26 & 122 & Tandas 1, 2 y 3, cada una con auditor. & \texttt{Tanda1}, \texttt{Tanda2} y \texttt{Tanda3}: 204 declaraciones. Teorema~1.3 completo en $d=1$. Kantorovich solo en parte. \\
+27 nov 21:38 & 163, 165 & ¿Qué más se puede formalizar? Lanzar los cinco puntos sugeridos. & \texttt{Tanda4}, 91 declaraciones, auditada: crecimiento del dual, Lipschitz del hessiano con la constante del texto, y el criterio de Kantorovich suponiendo el teorema clásico como hipótesis. Conteo de ceros solo con ceros distintos. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Simulador y experimentos}
+
+\begin{longtable}{@{}L{1.7cm}L{1.1cm}L{5.9cm}L{6.4cm}@{}}
+\toprule
+Fecha & Anexo & Instrucción & Respuesta \\
+\midrule
+\endhead
+27 nov 16:24 & 46 & Subagente que construya un simulador con tablero en el navegador para visualizar el criterio de Kantorovich en varias distribuciones y dimensiones. & \texttt{simulador/}: Frank--Wolfe, fusión, Newton con el test, tablero en Streamlit, pruebas automáticas. \\
+27 nov 16:35 & 50, 55 & Añadir la comparación con $k$ fijo, átomos contra cotas y PDHG. Incluir las tablas en el documento. & EM y Newton con $k$ fijo, PDHG con y sin reinicios, tablas generadas por código. \\
+27 nov 17:33 & 84 & Estado del simulador. & Informe de avance. \\
+27 nov 17:52 & 93 & Datos como átomos, la tubería PDHG, fusión y Newton, datos reales y punto interior. & Tablas de tuberías, promedios de bateo de Brown (2008), comparación con un método de punto interior. \\
+27 nov 18:00 & 97 & Figuras en lugar de tablas. & \texttt{figuras.py} con cuatro figuras. \\
+27 nov 18:20 & 115 & Auditor del código del simulador. & Un error: el conteo de átomos estaba mal en 13 de 36 celdas en $d=1$, y un máximo en grilla fina se presentaba como certificado. Corregido, con tablas y figuras regeneradas. \\
+27 nov 20:40 & 139 & Comando para correr el tablero. & \texttt{streamlit run app.py}. \\
+27 nov 22:09 & 179 & De las notas de Carlos: modelo heterocedástico en los datos de Brown, certificado continuo y escalamiento con $n$. & Núcleo con $\sigma_i$ conocido, \texttt{brecha\_certificada}, tablas nuevas. Con el modelo de Brown salen 4 átomos en vez de 10. Con grilla fija, Newton converge en menos instancias al crecer $n$. \\
+27 nov 20:47 & 143, 156 & ¿Probamos el criterio de Kantorovich en el simulador? ¿Es solo teórico? & Está calculado en cada iteración de Newton. Pasa en las iteraciones 1, 11 y 2, cuando el error ya es pequeño, y nunca en el punto que entrega la fusión. \\
+\bottomrule
+\end{longtable}
+
+\section{Registro comentado}
+
+\subsection{Redacción, lectura y literatura}
+
+\textbf{Propósito.} Tomar notas de la lectura de~[PS25], discutir dudas sobre sus teoremas, buscar literatura sobre autoconcordancia, PDHG y cotas del soporte, y redactar el documento.
+
+\textbf{Qué aportó.} La IA redactó el artículo y el apéndice. Propuso los argumentos que el documento marca con [IA], entre ellos la extensión de las condiciones de optimalidad a $\mathbb{R}^d$, la derivación del dual con la brecha exacta, el contraejemplo a la autoconcordancia, la cota de la tercera derivada, el criterio de Kantorovich, los pasos de PDHG y el crecimiento cuadrático del dual. Encontró las referencias sobre PDHG con reinicios y los preprints de 2026 sobre dimensión alta.
+
+\textbf{Errores y limitaciones.} La IA afirmó cosas que luego otro agente o los datos desmintieron:
+\begin{itemize}
+\item Escribió que PDHG con reinicios era el único método que llegaba a brecha $10^{-5}$. Frank--Wolfe también llega, en menos semillas.
+\item Escribió que Frank--Wolfe era 9 veces más rápido. Era un efecto de una sola semilla, y la razón es cercana a 2.
+\item Escribió que con más átomos que los del NPMLE el hessiano es singular. Es falso para átomos de peso cero.
+\item Atribuyó una proposición sobre la pérdida por discretizar a~[PS25, Prop.~1.8], que solo prueba el límite. La constante es de la IA.
+\item Presentó como nuestros el dual, la cota de brecha y la autoconcordancia en los pesos, que son clásicos. Lo detectó el agente que evaluó el proyecto con la rúbrica.
+\item Citó una afirmación de un artículo que no pudo verificar. Se quitó del artículo y quedó marcada en el apéndice.
+\item La primera versión de la prueba de existencia omitía la cota inferior de $P_\pi(x_i)$. Apareció al revisar un comentario de Carlos.
+\item El artículo de 10 páginas decía que la complementariedad estricta no se tiene en la grilla, y que (II) y (III) pasan a toda medida cercana. Lo primero es falso por el Teorema~1.13 de~[PS25] y lo segundo impreciso. Los dos los detectó Carlos.
+\item La proposición del rango, que la IA daba por general, es falsa con varianzas distintas. Apareció al estudiar el caso heterocedástico que propuso Carlos.
+\item El simulador analizaba los datos de Brown con un reescalamiento que mezcla la habilidad con el número de turnos. Lo notó Carlos.
+\item El documento llegó a 47 páginas contra el máximo de 10 de la rúbrica, y hubo que rehacerlo.
+\end{itemize}
+La IA no leyó completos los artículos: de~[PS25] leyó la introducción y partes, y lo dijo. Los dos preprints de 2026 no los ha leído ningún autor, y el documento lo marca.
+
+\textbf{Cómo se verificó.} Dentro de la sesión, con comprobaciones numéricas (por ejemplo la fórmula del hessiano contra diferencias finitas y la desigualdad de crecimiento del dual en 20000 puntos factibles), con agentes independientes y con Lean. Todo eso es verificación hecha por la IA. Carlos revisó a mano, sin IA, las demostraciones del documento. Diego revisó los resultados nuevos hasta entenderlos (Sección~\ref{sec:pareja}). Las marcas [IA] y [Pendiente] del artículo señalan lo que ninguno de los dos ha verificado todavía.
+
+\textbf{Decisiones nuestras.} El tema y las preguntas de la propuesta. Preguntar por la dimensión alta y por los puntos de transición. Pedir los resultados principales de~[PS25] con prueba. Reorganizar el proyecto en tres preguntas, teórica, algorítmica y computacional. Los recortes sección por sección, que propuso Carlos. Dejar en el artículo solo las pruebas nuestras y pasar las demás al apéndice. Resumir Lean y el uso de IA en un párrafo. Marcar los resultados nuevos.
+
+\subsection{Formalización en Lean}
+
+\textbf{Propósito.} Tener una verificación de los argumentos que no dependa de que la IA se revise a sí misma en prosa.
+
+\textbf{Qué aportó.} Un proyecto de Lean~4 con Mathlib, con once archivos auditados, que compila sin \texttt{sorry} y solo con los axiomas estándar. Cubre, entre otros, la existencia, las condiciones de optimalidad, la dualidad y la brecha, la unicidad en $d=1$, el contraejemplo, la cota de la tercera derivada, la tasa de Frank--Wolfe y el Teorema~1.3 de~[PS25] en $d=1$.
+
+\textbf{Errores y limitaciones.}
+\begin{itemize}
+\item La primera tanda fue solo la versión discreta, por una decisión de alcance de la IA que no nos consultó. Lo notamos y pedimos la versión con medidas.
+\item Varias filas iniciales eran solo pasos algebraicos y no el enunciado del texto. Los auditores lo señalaron, y por eso la etiqueta [Lean] va solo donde el enunciado completo está verificado.
+\item El criterio de Kantorovich, nuestro resultado central, está verificado solo suponiendo el teorema clásico de Kantorovich, que no está en Mathlib y entra como hipótesis. El enunciado de esa hipótesis lo escribió la IA y nadie lo ha cotejado con Ortega y Rheinboldt.
+\item La verificación del teorema de dualidad toma el dual como definición y no incluye su derivación.
+\item Quien escribió los enunciados formales y quien los auditó son agentes de IA. Lean garantiza que cada prueba demuestra su enunciado formal, no que ese enunciado diga lo mismo que el texto.
+\end{itemize}
+
+\textbf{Cómo se verificó.} El compilador de Lean, la lista de axiomas de cada teorema y un auditor independiente por tanda, que además construyó casos concretos para descartar hipótesis vacías. Ningún autor ha revisado la correspondencia entre los enunciados formales y el texto, y el artículo lo dice.
+
+\textbf{Decisiones nuestras.} Usar Lean. Exigir un auditor para cada tanda. Reemplazar la etiqueta de IA por la de Lean solo en lo confirmado. Pedir medidas en $\mathbb{R}^d$. Elegir qué tandas lanzar.
+
+\subsection{Simulador y experimentos}
+
+\textbf{Propósito.} Probar el criterio de Kantorovich en datos, comparar Frank--Wolfe, PDHG, EM y Newton, y responder la pregunta computacional.
+
+\textbf{Qué aportó.} La IA escribió todo el código del simulador, el tablero, las tablas y las figuras.
+
+\textbf{Errores y limitaciones.}
+\begin{itemize}
+\item El conteo de átomos usaba una solución de Frank--Wolfe poco precisa en vez del óptimo de la grilla, y estaba mal en 13 de 36 celdas. Una frase del documento, ``hasta 13 átomos'', salía de ese error.
+\item Un máximo de $D_{\pi,X}-1$ sobre una grilla fina se llamaba certificado. Es una cota inferior del supremo, y se renombró.
+\item Una tabla de tiempos salía de una sola corrida. Se cambió a medianas de cinco.
+\item Tras corregir el código hubo que corregir unas 18 frases del documento que citaban números viejos.
+\item No hay una prueba automática del cálculo del test de Kantorovich. Un agente leyó las fórmulas y coinciden con la proposición.
+\item Falta el escalamiento del tiempo con $n$.
+\end{itemize}
+
+\textbf{Cómo se verificó.} Pruebas automáticas del simulador, un auditor de código independiente y la comparación con un método de punto interior en los mismos datos. Diego experimentó con el simulador y el tablero. Algunos métodos dieron errores numéricos en ciertas instancias, pero en general se llegaba a soluciones satisfactorias.
+
+\textbf{Decisiones nuestras.} Pedir un tablero para ver el criterio. Comparar con $k$ fijo. Usar datos reales. Auditar el código. Cambiar tablas por figuras.
+
+\subsection{Interacciones que no sirvieron}
+
+La autoconcordancia en las posiciones, que era la idea de la propuesta para la pregunta teórica, resultó falsa, y el criterio que la reemplaza solo pasa cuando Newton ya converge. La búsqueda de una cota del soporte en $d=2$ y $3$ no encontró nada para el NPMLE sin restricciones. La búsqueda de repositorios de Lean reutilizables dio poco. Buena parte de la formalización cubre resultados que no son nuestros y ocupa un párrafo del artículo. La primera reescritura con apéndice quedó obsoleta al conocer el límite de 10 páginas. De las ideas del artículo de Zhang, Cui, Sen y Toh solo usamos una.
+
+\section{Trabajo en pareja}\label{sec:pareja}
+
+\subsection{Aportes de Carlos}
+
+Carlos no usó IA. Leyó las demostraciones de los artículos y las del proyecto hasta entenderlas, y revisó el documento en tres rondas. Sus comentarios llegaron a la sesión a través de Diego y constan en el Anexo~A.
+
+\textbf{Primera ronda} (27 nov, entrada 18).
+\begin{itemize}
+\item Pidió declarar la independencia entre $Y_i$ y $Z_i$ y entre observaciones, y distinguir la distribución generadora $\pi_0$ de la variable de optimización $\pi$.
+\item Pidió escribir explícitamente la desigualdad de concavidad de $\ell_X$, por ser la base del trabajo.
+\item Notó que usábamos $\hat\pi$ sin probar que existe, y escribió él mismo la prueba por proyección sobre la envolvente convexa de los datos. Es la proposición de existencia del artículo. La IA solo añadió la cota inferior de $P_\pi(x_i)$ que hace falta para la continuidad.
+\end{itemize}
+
+\textbf{Segunda ronda} (27 nov, entrada 154). Revisión sección por sección del documento de 47 páginas.
+\begin{itemize}
+\item Propuso condensar la existencia y la prueba de a lo más $n$ átomos usando el hiperplano que dan las condiciones de Lindsay.
+\item Decidió qué se enuncia y se cita (lema de conteo de ceros, cota de átomos de Polyanskiy y Wu, partes (B) y (C) del teorema local) y qué se prueba (el hessiano y la parte (A)).
+\item Propuso probar el rango en tres líneas con el lema de conteo de ceros.
+\item Señaló el criterio de Kantorovich como el resultado central de la pregunta teórica, y pidió reducir la cota local de autoconcordancia a una observación previa.
+\item Pidió quitar la aceleración, los parámetros de reinicio y la geometría entrópica, dejar $k$ fijo como comparación secundaria y reducir la dimensión alta a media página.
+\end{itemize}
+
+\textbf{Tercera ronda} (27 nov, entrada 179). 23 notas sobre el artículo de 10 páginas.
+\begin{itemize}
+\item Propuso una pregunta central que une las tres preguntas.
+\item Propuso extender el modelo a ruido heterocedástico, y advirtió que la prueba de existencia por proyección no sirve en $d\ge2$ con covarianzas arbitrarias. La IA lo confirmó después con un contraejemplo.
+\item Detectó dos afirmaciones incorrectas o imprecisas del texto: que (II) y (III) ``pasan'' a toda medida cercana, y que la complementariedad estricta no se tiene en la grilla. Para la segunda señaló el Teorema~1.13 de~[PS25].
+\item Notó que el sistema de Newton tiene $2k$ ecuaciones en un espacio de dimensión $2k-1$, y que nuestro Newton en coordenadas logarítmicas no da los mismos iterados que el de~[PS25].
+\item Pidió recuperar la conclusión sobre la autoconcordancia generalizada, y precisar que la autoconcordancia local es tras un reescalamiento.
+\item Separó lo que el criterio de Kantorovich certifica: convergencia a un punto crítico, máximo local estricto y NPMLE global. Pidió compararlo con la Proposición~D.1 de~[PS25].
+\item Propuso probar directamente la identificación finita del soporte con PDHG, y un certificado continuo con una cota de Taylor sobre una grilla fina.
+\item Explicó el modelo de los datos de Brown, con varianza $1/(4N_i)$, y pidió revisar si el simulador lo usaba. No lo usaba.
+\item Pidió el experimento de escalamiento con $n$, limitar las conclusiones a las instancias estudiadas y no llamar ``a posteriori'' al criterio.
+\end{itemize}
+
+\subsection{Aportes de Diego}
+
+Diego leyó el artículo de Polyanskiy y Sellke y el de Polyanskiy y Wu, dirigió la sesión con la IA, revisó los resultados nuevos hasta entenderlos y experimentó con el simulador. De la transcripción salen estas preguntas y decisiones suyas, con la entrada del Anexo~A:
+\begin{itemize}
+\item Planteó que generalizar a más dimensiones pasa por ver si las condiciones de optimalidad locales se generalizan, y preguntó si $D_{\pi,X}$ es una derivada de Fréchet (1, 4).
+\item Cuestionó si el Teorema~1.3(B) excluye puntos de transición (7). De ahí sale la observación sobre transiciones.
+\item Pidió buscar condiciones de autoconcordancia para Newton (38). El resultado fue negativo y llevó al contraejemplo y al criterio de Kantorovich.
+\item Preguntó por una cota del soporte en $d=2$ y $3$, buscando un patrón con $\log n$ (40).
+\item Pidió un simulador con tablero para dar soporte numérico al rechazo de la autoconcordancia, con métricas y tablas de comparación (46).
+\item Pidió comparar con el problema de $k$ fijo y contrastar el número de átomos con las cotas (50).
+\item Decidió usar Lean, con un auditor independiente para cada tanda (24, 35), y una etiqueta propia para lo verificado (74).
+\item Preguntó por qué los teoremas de~[PS25] son difíciles de formalizar y si había repositorios o axiomatizaciones que ayudaran (59, 61).
+\item Notó que la formalización no tocaba medidas en $\mathbb{R}^d$ y pidió ese bloque (79).
+\item Notó que el documento tenía pocas pruebas y pidió incluir los resultados principales de~[PS25] (86).
+\item Pidió reemplazar tablas por figuras (97), auditar el código del simulador (115) y probar el criterio de Kantorovich en el simulador (143).
+\item Trajo el artículo de Zhang, Cui, Sen y Toh (141) y pidió evaluar el proyecto con la rúbrica (149).
+\item Pidió marcar los resultados nuevos (169) y construir esta bitácora.
+\end{itemize}
+Al experimentar con el simulador, algunos métodos dieron errores numéricos en ciertas instancias, pero en general se llegaba a soluciones satisfactorias.
+
+\subsection{Trabajo conjunto}
+
+En la propuesta, Diego definió el problema a largo plazo y qué explorar, y habló con el profesor. Carlos ayudó a acotarlo. Tuvimos al menos cinco reuniones para discutir el problema y los artículos. El replanteamiento en tres preguntas llegó a la sesión junto con la segunda ronda de Carlos (entrada 154). Los dos vamos a exponer, y la idea es que cada uno entienda el proyecto a fondo para poder exponerlo por su lado.
+
+\subsection{Estado de verificación de las demostraciones}
+
+Las etiquetas del artículo responden tres preguntas distintas. [Nuevo] dice de dónde viene el enunciado: no lo tomamos de una referencia. [Lean] dice que el enunciado está verificado por máquina. [IA] va sobre una demostración escrita: la propuso la IA y ningún autor la ha verificado todavía. Por eso un mismo resultado puede llevar [Lean] en el enunciado e [IA] en la prueba. La etiqueta [IA] se quita cuando uno de nosotros verifica la prueba, y la tabla siguiente es el registro de eso.
+
+\begin{longtable}{@{}L{5.2cm}L{4.6cm}L{2.2cm}cc@{}}
+\toprule
+Demostración & Origen & Lean & Diego & Carlos \\
+\midrule
+\endhead
+Existencia y soporte en $K$ & Prueba escrita por Carlos, con un paso de la IA & sí & $\checkmark$ & $\checkmark$ \\
+Condiciones de optimalidad & Lindsay y~[PS25], reconstruida & sí & $\checkmark$ & $\checkmark$ \\
+Cota de brecha & Clásica, reconstruida & sí & $\checkmark$ & $\checkmark$ \\
+A lo más $n$ átomos & Idea de Carlos, redacción de la IA & sí & $\checkmark$ & $\checkmark$ \\
+Dualidad y certificado de brecha & Derivación de la IA sobre un dual conocido & sí, sin la derivación & $\checkmark$ & $\checkmark$ \\
+Lema de conteo de ceros (apéndice) & [PS25], reconstruida & ceros distintos & $\checkmark$ & $\checkmark$ \\
+Unicidad en $d=1$ & [PS25], reconstruida & sí & $\checkmark$ & $\checkmark$ \\
+Tasa de Frank--Wolfe (apéndice) & Jaggi, constante de la IA & sí & $\checkmark$ &  \\
+$W_1$ contra número de átomos & [PS25], reconstruida & no & $\checkmark$ &  \\
+Rango en el soporte & Idea de Carlos, redacción de la IA & sí & $\checkmark$ &  \\
+Contraejemplo a la autoconcordancia & Nueva, de la IA & sí & $\checkmark$ &  \\
+Teorema local, parte (A) & [PS25], prueba de la IA & sí & $\checkmark$ &  \\
+Teorema local, (B) y (C) (apéndice) & [PS25], prueba de la IA & sí & $\checkmark$ &  \\
+Cota de la tercera derivada & Nueva, de la IA & sí & $\checkmark$ &  \\
+Criterio de Kantorovich & Nuevo, de la IA & sí, suponiendo el teorema clásico & $\checkmark$ &  \\
+Margen en la grilla & Nuevo, de la IA & sí &  & $\checkmark$ \\
+Crecimiento del dual (apéndice) & Nuevo, de la IA & sí &  & $\checkmark$ \\
+Identificación finita con PDHG & Propuesta por Carlos, prueba de la IA & no &  & $\checkmark$ \\
+Certificado continuo & Propuesto por Carlos, prueba de la IA & no &  & $\checkmark$ \\
+Extensión heterocedástica & Propuesta por Carlos, pruebas de la IA & no &  & $\checkmark$ \\
+\bottomrule
+\end{longtable}
+
+Una marca dice que ese integrante leyó la demostración y la verificó. Las tres últimas filas son material de la tercera ronda de Carlos.
+
+\end{document}

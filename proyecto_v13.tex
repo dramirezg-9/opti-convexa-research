@@ -1,0 +1,383 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noquoting,es-nodecimaldot,es-tabla]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+% Marcas de trabajo. Redefinir como vacías antes de entregar.
+%   \pendiente{...} : falta escribir, probar o medir.
+%   \IA             : argumento propuesto por la IA, no tomado de una referencia, sin verificar.
+%   \Lean           : enunciado verificado por completo en Lean (apéndice, Sección 10).
+\newcommand{\pendiente}[1]{\textcolor{red!75!black}{[\textsc{Pendiente:} #1]}}
+\newcommand{\IA}{\textcolor{orange!80!black}{\textsuperscript{[IA]}}}
+\newcommand{\Lean}{\textcolor{green!45!black}{\textsuperscript{[Lean]}}}
+\newcommand{\Nuevo}{\textcolor{blue!70!black}{\textsuperscript{[Nuevo]}}}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Prob}{\mathcal{P}}
+\newcommand{\pihat}{\widehat{\pi}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Proj}{\operatorname{Proj}}
+\newcommand{\norm}[1]{\lVert #1 \rVert}
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+\newtheorem{teorema}{Teorema}[section]
+\newtheorem{proposicion}[teorema]{Proposición}
+\newtheorem{lema}[teorema]{Lema}
+
+\setlength{\emergencystretch}{2em}
+
+\title{El NPMLE de mezclas gaussianas:\\ de Newton certificado a métodos primal-dual}
+\author{Diego Ramírez \and Carlos Castillo}
+\date{Curso de Optimización Convexa\\[2pt] 27 de noviembre de 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Estudiamos el NPMLE de mezclas gaussianas como problema convexo, a partir del esquema de Polyanskiy y Sellke~\cite{PS25}: Frank--Wolfe sobre una grilla, fusión de átomos y Newton en pesos y posiciones. El objetivo no es autoconcordante en las posiciones, y un test de Kantorovich explícito certifica Newton solo cuando ya converge cuadráticamente. Derivamos el dual con una brecha exacta para cualquier par primal-dual y los pasos de PDHG en forma cerrada. En una grilla la holgura de complementariedad es $O(\varepsilon^2)$ y PDHG con reinicios identifica el soporte en pocas semillas. En $d=1$ Frank--Wolfe, fusión y Newton es lo más rápido y preciso, y en $d\ge2$ se pierde la garantía de Newton.
+\end{abstract}
+
+\section{Introducción}
+
+Tenemos datos $x_i=y_i+z_i\in\R^d$, $i\le n$, con $y_i\sim\pi_0$, $z_i\sim N(0,I_d)$ y las $2n$ variables independientes. El NPMLE de Kiefer y Wolfowitz~\cite{KW56} maximiza la verosimilitud sobre todas las medidas de probabilidad en $\R^d$. Fijar el número $k$ de componentes da un problema no convexo, pero sin fijarlo la log-verosimilitud es el logaritmo de una función lineal en la medida, y el problema es cóncavo, de dimensión infinita.
+
+El problema recorre el curso: la existencia sale de la proyección sobre un convexo (Sección~\ref{sec:modelo}), el óptimo se caracteriza por condiciones de optimalidad (Sección~\ref{sec:lindsay}), la versión discreta tiene un dual de Lagrange que sale del conjugado de Fenchel de $-\log$ (Sección~\ref{sec:dual}), y los métodos son Frank--Wolfe (Sección~\ref{sec:ps}), Newton con autoconcordancia (Sección~\ref{sec:teorica}) y el método primal-dual proximal de Chambolle y Pock (Sección~\ref{sec:pdhg}).
+
+Polyanskiy y Sellke~\cite{PS25} dan el primer algoritmo certificado en $d=1$: Frank--Wolfe sobre una grilla, fusión de átomos vecinos, un certificado y Newton. El punto en que Newton empieza a converger no tiene fórmula explícita, y la búsqueda cuesta $O(\varepsilon^{-11})$ en el peor caso. De ahí salen tres preguntas. Teórica: ¿podemos obtener un criterio explícito y computable que garantice la convergencia local de Newton? Algorítmica: ¿puede PDHG sustituir a Frank--Wolfe sin perder las garantías de identificación y certificación del soporte? Computacional: ¿cuál de los esquemas resulta más eficiente en términos de tiempo, precisión y escalabilidad para muestras provenientes de distribuciones de mezcla subgaussianas?
+
+El recorrido va del curso (Sección~\ref{sec:fund}) a la extensión de~\cite{PS25} (Sección~\ref{sec:ps}), a la literatura sobre Newton y PDHG (Secciones~\ref{sec:teorica} y~\ref{sec:pdhg}) y a la frontera en dimensión alta (Sección~\ref{sec:dim}). El dual~\cite{KM14}, la cota de brecha~\cite{Lin83} y la autoconcordancia en los pesos~\cite{BV04} son conocidos. Nuestros son la derivación del dual con el certificado exacto que usamos en todos los métodos, el contraejemplo en las posiciones, el test de Kantorovich con su constante, los pasos de PDHG y los experimentos. El documento Notas y apéndice del proyecto, que llamamos el apéndice, tiene las pruebas que no son nuestras, las tablas y la formalización.
+
+\section{Fundamentos}\label{sec:fund}
+
+\subsection{Modelo y existencia}\label{sec:modelo}
+
+Sea $\varphi_d(z)=(2\pi)^{-d/2}e^{-\norm{z}_2^2/2}$. Para $\pi\in\Prob(\R^d)$ definimos
+\[
+P_\pi(x)=\int\varphi_d(x-y)\,d\pi(y),\qquad\ell_X(\pi)=\frac1n\sum_{i=1}^n\log P_\pi(x_i).
+\]
+Con ruido gaussiano estándar $x_i$ tiene densidad $P_{\pi_0}$, la log-verosimilitud en $\pi$ es $n\,\ell_X(\pi)$ y un NPMLE es un maximizador $\pihat$ de $\ell_X$ sobre $\Prob(\R^d)$. Esta sección vale para todo $X$ y todo $d$. Como $\pi\mapsto P_\pi(x_i)$ es lineal y $\log$ es cóncavo, $\ell_X$ es cóncava\Lean, aunque no estrictamente: medidas distintas pueden dar los mismos $P_\pi(x_i)$.
+
+\begin{proposicion}\label{prop:existe}\Lean\
+Sea $K=\operatorname{conv}\{x_1,\dots,x_n\}$. Existe un NPMLE, y todo NPMLE tiene soporte en $K$.
+\end{proposicion}
+\begin{proof}
+Sea $\Proj_K$ la proyección sobre $K$. Para $x\in K$ e $y\in\R^d$, $\langle y-\Proj_K(y),x-\Proj_K(y)\rangle\le0$, luego
+\begin{equation}\label{eq:proy}
+\norm{x-\Proj_K(y)}_2^2\le\norm{x-y}_2^2-\norm{y-\Proj_K(y)}_2^2,
+\end{equation}
+y $\varphi_d(x_i-\Proj_K(y))\ge\varphi_d(x_i-y)$, estricta si $y\notin K$. Integrando, $\ell_X((\Proj_K)_\#\pi)\ge\ell_X(\pi)$, estricta si $\pi(\R^d\setminus K)>0$. Esto da la segunda afirmación y reduce la primera a $\Prob(K)$, compacto en la topología débil, donde $\pi\mapsto P_\pi(x_i)\ge\min_K\varphi_d(x_i-\cdot)>0$ es continua. Luego $\ell_X$ alcanza su máximo.
+\end{proof}
+
+\subsection{Condiciones de optimalidad}\label{sec:lindsay}
+
+Definimos $D_{\pi,X}(y)=\frac1n\sum_i\varphi_d(x_i-y)/P_\pi(x_i)$ para $y\in\R^d$.
+
+\begin{proposicion}[{\cite{Lin83}}, {\cite[Prop.~1.1]{PS25}} para $d=1$]\label{prop:lindsay}\Lean\
+Sean $\pi,\pi'\in\Prob(\R^d)$ y $\pi_t=(1-t)\pi+t\pi'$. Entonces $\int D_{\pi,X}\,d\pi=1$ y
+\begin{equation}\label{eq:dir}
+\frac{d}{dt}\ell_X(\pi_t)\Big|_{t=0^+}=\int D_{\pi,X}\,d(\pi'-\pi).
+\end{equation}
+Además $\pi$ es un NPMLE si y solo si $D_{\pi,X}\le1$ en $\R^d$, y entonces $D_{\pi,X}=1$, $\nabla D_{\pi,X}=0$ y $\nabla^2D_{\pi,X}\preceq0$ en $\supp(\pi)$.
+\end{proposicion}
+\begin{proof}
+Intercambiando suma e integral, $\int D_{\pi,X}\,d\pi'=\frac1n\sum_iP_{\pi'}(x_i)/P_\pi(x_i)$, que vale 1 si $\pi'=\pi$, y como $P_{\pi_t}(x_i)$ es afín en $t$ sale~\eqref{eq:dir}. Si $\pi$ es óptima, \eqref{eq:dir} con $\pi'=\delta_y$ da $D_{\pi,X}(y)\le1$. Si $D_{\pi,X}\le1$, por concavidad $\ell_X(\pi')-\ell_X(\pi)\le\int D_{\pi,X}\,d(\pi'-\pi)\le0$. Entonces $D_{\pi,X}=1$ $\pi$-c.s., y por continuidad en $\supp(\pi)$, cuyos puntos son máximos globales de la función suave $D_{\pi,X}$.
+\end{proof}
+
+Con $\pi'\in\Prob(S)$, $S$ cerrado, la misma prueba da que $\pi\in\Prob(S)$ maximiza $\ell_X$ sobre $\Prob(S)$ si y solo si $D_{\pi,X}\le1$ en $S$, y entonces $D_{\pi,X}=1$ en $\supp(\pi)$~\cite[Prop.~1.11]{PS25}. Para $\pi=\sum_jp_j\delta_{y_j}$, $\nabla_{y_j}\ell_X=p_j\nabla D_{\pi,X}(y_j)$, así que $D_{\pi,X}(y_j)=1$ es la estacionariedad en los pesos y $\nabla D_{\pi,X}(y_j)=0$ la de las posiciones.\Lean
+
+\begin{proposicion}\label{prop:gap}\Lean\
+Para toda $\pi\in\Prob(\R^d)$, $0\le\ell_X(\pihat)-\ell_X(\pi)\le\log\sup_yD_{\pi,X}(y)\le\sup_yD_{\pi,X}(y)-1$.
+\end{proposicion}
+\begin{proof}
+Por Jensen, $\ell_X(\pihat)-\ell_X(\pi)=\frac1n\sum_i\log(P_{\pihat}(x_i)/P_\pi(x_i))\le\log\int D_{\pi,X}\,d\pihat$, y $\log u\le u-1$.
+\end{proof}
+
+La cota es clásica~\cite{Lin83}\pendiente{ubicar el enunciado en~\cite{Lin83}}, y $\sup_yD_{\pi,X}(y)-1$ es la brecha de Frank--Wolfe. Por~\eqref{eq:proy} el supremo es un máximo sobre $K$.\Lean
+
+\begin{proposicion}\label{prop:atomosn}\Lean\
+Todos los NPMLE tienen el mismo vector $\hat v=(P_{\pihat}(x_i))_{i\le n}$, y existe un NPMLE con a lo más $n$ átomos.
+\end{proposicion}
+\begin{proof}[Esbozo; prueba completa en el apéndice, Proposición~2.4]\IA\
+Lo primero sale de que $\log$ es estrictamente cóncavo. Sea $\gamma(y)=(\varphi_d(x_i-y))_{i\le n}$. Por la Proposición~\ref{prop:lindsay}, $\sum_i\gamma_i(y)/\hat v_i\le n$ en $\R^d$, con igualdad en $\supp(\pihat)\subseteq K$. Así $\hat v=\int\gamma\,d\pihat$ está en la envolvente convexa del compacto $\gamma(\supp(\pihat))$, dentro del hiperplano $\{v:\sum_iv_i/\hat v_i=n\}$, y Carathéodory da $y_1,\dots,y_n\in\supp(\pihat)$ y $\lambda\in\Delta_n$ con $\hat v=\sum_l\lambda_l\gamma(y_l)$. Luego $\sum_l\lambda_l\delta_{y_l}$ es un NPMLE.
+\end{proof}
+
+\subsection{Discretización y dualidad}\label{sec:dual}
+
+Fijamos átomos $y_1,\dots,y_m$ y optimizamos los pesos $w\in\Delta_m$. Con $A_{ij}=\varphi_d(x_i-y_j)>0$ el problema de Koenker y Mizera~\cite{KM14} y su dual son
+\begin{equation}\label{eq:primal}\tag{P}
+\min_{w\in\Delta_m}f(Aw),\qquad f(z)=-\frac1n\sum_{i=1}^n\log z_i,
+\end{equation}
+\begin{equation}\label{eq:dual}\tag{D}
+\max_{\nu\in\R^n_{>0}}\frac1n\sum_{i=1}^n\log(n\nu_i)\quad\text{sujeto a}\quad A^\top\nu\le\mathbf{1}.
+\end{equation}
+Para $\nu>0$ sea $s(\nu)=\max_j(A^\top\nu)_j$ y $\operatorname{gap}(w,\nu)=f(Aw)-\frac1n\sum_i\log(n\nu_i/s(\nu))$. La verificación en Lean del teorema siguiente toma~\eqref{eq:dual} como definición, y no incluye su derivación.
+
+\begin{teorema}[dualidad y certificado de brecha]\label{teo:dual}\Lean\
+Para $w\in\Delta_m$ y $\nu\in\R^n_{>0}$, $\operatorname{gap}(w,\nu)\ge f(Aw)-\min_{\Delta_m}f\circ A\ge0$, con igualdad a cero si y solo si $w$ es óptimo en~\eqref{eq:primal} y $\nu/s(\nu)$ en~\eqref{eq:dual}. Los óptimos de~\eqref{eq:primal} y~\eqref{eq:dual} se alcanzan y son iguales, y si $\hat w$ es óptimo, $\hat\nu_i=1/(n(A\hat w)_i)$ es óptimo en~\eqref{eq:dual}. Si $\pi=\sum_jw_j\delta_{y_j}$ y $\nu_i=1/(n(Aw)_i)$, entonces $(A^\top\nu)_j=D_{\pi,X}(y_j)$ y $\operatorname{gap}(w,\nu)=\log\max_jD_{\pi,X}(y_j)$.
+\end{teorema}
+\begin{proof}\IA\
+\textbf{Derivación de~\eqref{eq:dual}.} Para $z>0$ la función cóncava $\nu\mapsto\frac1n+\frac1n\log(n\nu)-\nu z$ tiene derivada nula en $\nu=1/(nz)$, donde vale $-\frac1n\log z$. Como $Aw>0$ en $\Delta_m$, \eqref{eq:primal} es el punto silla
+\begin{equation}\label{eq:silla}
+\min_{w\in\Delta_m}\max_{\nu>0}\mathcal L(w,\nu),\qquad\mathcal L(w,\nu)=1+\frac1n\sum_{i=1}^n\log(n\nu_i)-\nu^\top Aw.
+\end{equation}
+El mínimo de $-\nu^\top Aw$ en $\Delta_m$ es $-s(\nu)$, en un vértice, así que la función dual es $g(\nu)=1+\frac1n\sum_i\log(n\nu_i)-s(\nu)$. Para $c>0$, $g(c\nu)=g(\nu)+\log c-(c-1)s(\nu)$ es máxima en $c=1/s(\nu)$, donde vale $\frac1n\sum_i\log(n\nu_i/s(\nu))$, el objetivo de~\eqref{eq:dual} en el punto factible $\nu/s(\nu)$. Si $\nu$ es factible, $s(\nu)\le1$ y su objetivo es a lo más ese valor. Luego $\sup_{\nu>0}g$ es el valor de~\eqref{eq:dual}.
+
+\textbf{Brecha.} Para $w'\in\Delta_m$, con $c=1/s(\nu)$,
+\[
+f(Aw')=\max_{\nu'>0}\mathcal L(w',\nu')\ge\mathcal L(w',c\nu)\ge g(c\nu)=\frac1n\sum_{i=1}^n\log\frac{n\nu_i}{s(\nu)},
+\]
+y minimizando en $w'$ sale $\operatorname{gap}(w,\nu)\ge f(Aw)-\min_{\Delta_m}f\circ A\ge0$.
+
+\textbf{Igualdad.} $f\circ A$ es continua en $\Delta_m$ porque $(Aw)_i\ge\min_jA_{ij}>0$, luego hay un óptimo $\hat w$. Con $\nu_i=1/(n(Aw)_i)$ tenemos $(A^\top\nu)_j=\frac1n\sum_i\varphi_d(x_i-y_j)/(Aw)_i=D_{\pi,X}(y_j)$ y $\frac1n\sum_i\log(n\nu_i)=f(Aw)$, lo que da $\operatorname{gap}(w,\nu)=\log\max_jD_{\pi,X}(y_j)$. Para $\hat w$, la Proposición~\ref{prop:lindsay} con $S=\{y_1,\dots,y_m\}$ da $D_{\pi,X}(y_j)\le1$, así que $\hat\nu$ es factible con valor $f(A\hat w)$, y por la brecha es óptimo y los óptimos coinciden. Si $\operatorname{gap}(w,\nu)=0$ las dos desigualdades de la brecha son igualdades, así que $w$ es óptimo y $\nu/s(\nu)$ alcanza el óptimo dual. El recíproco sale de la igualdad de los óptimos.
+\end{proof}
+
+La factibilidad dual es $D_{\pi,X}\le1$ en la grilla y la holgura complementaria pone el soporte donde $D_{\pi,X}=1$. La brecha es finita para todo par, cuesta un producto $Aw$ y es nuestro criterio de parada en todos los métodos. \pendiente{Comparar con la forma del dual en~\cite{KM14}.}
+
+\section{El esquema de Polyanskiy y Sellke}\label{sec:ps}
+
+Aquí $d=1$ y $\Pi_k$ es el conjunto de mezclas con exactamente $k$ átomos distintos, con coordenadas $(p,y)$.
+
+\begin{lema}[{\cite[Lema~2.6]{PS25}}]\label{lema:ceros}
+Sean $y_1,\dots,y_k\in\R$ distintos, $d_1,\dots,d_k\ge1$ enteros y $q_1,\dots,q_k$ polinomios reales, no todos nulos, con $q_j$ de grado menor que $d_j$. Entonces $F(x)=\sum_{j=1}^kq_j(x)\,e^{y_jx}$ tiene a lo más $\sum_jd_j-1$ ceros reales contados con multiplicidad.
+\end{lema}
+
+La prueba es por inducción con Rolle (apéndice, Lema~3.1).
+
+\begin{proposicion}[{\cite[Prop.~1.1]{PS25}}]\label{prop:unica}\Lean\
+Sea $n'$ el número de datos distintos. El NPMLE es único y tiene a lo más $n'$ átomos.
+\end{proposicion}
+
+Por la Proposición~\ref{prop:atomosn}, $D=D_{\pihat,X}$ no depende del NPMLE, que tiene soporte en $Z=\{D=1\}$, donde $D'=0$. Agrupando los datos repetidos $\xi_l$, $D'(y)=e^{-y^2/2}\sum_lc_l(\xi_l-y)e^{\xi_ly}$ con $c_l>0$ tiene a lo más $2n'-1$ ceros por el Lema~\ref{lema:ceros}, y entre dos puntos de $Z$ hay un mínimo de $D$, otro cero de $D'$, así que $|Z|\le n'$. Dos NPMLE con soporte en $Z$ dan $\sum_j(p_j-p'_j)e^{-z_j^2/2}e^{z_j\xi_l}=0$ para todo $l$, y el lema con $d_j=1$ da $p=p'$ (apéndice, Proposición~3.2).
+
+\begin{teorema}[{\cite[Teo.~1.2]{PS25}}]\label{teo:generico}
+Sean $x_1,\dots,x_n$ i.i.d.\ de una distribución absolutamente continua en $\R$ y $k$ con $n>(2k+2)^2$. Condicional en $|\supp(\pihat)|=k$, casi seguramente valen \textup{(II)} $\supp(\pihat)=\argmax_{y\in\R}D_{\pihat,X}(y)$ y \textup{(III)} $D''_{\pihat,X}(y)<0$ para todo $y\in\supp(\pihat)$.
+\end{teorema}
+
+(II) es complementariedad estricta y (III) dice que los átomos son máximos no degenerados de $D_{\pihat,X}$. La hipótesis vale bajo el modelo, y la prueba combina el Lema~\ref{lema:ceros} con una estimación de Fourier para promedios de puntos i.i.d.\ en una curva no degenerada (apéndice, Teorema~3.3). Como $D_{\pi,X}$ y sus derivadas son Lipschitz en $\pi$ para $W_1$, con constantes $C_jL^je^{4L^2}$~\cite[Lema~1.18]{PS25}, (II) y (III) pasan a toda $\tilde\pi$ cercana a $\pihat$, y eso permite certificar el soporte desde una aproximación. Para datos en $[-L,L]$, $L\ge1$, $|\supp(\pihat)|\le CL^2$ con $C$ universal~\cite[Teo.~1]{PW20} (apéndice, Proposición~3.6), y para datos subgaussianos $L=O(\sqrt{\log n})$, así que Newton trabaja en dimensión $O(\log n)$.
+
+\textbf{Fase 1.} Sea $Z_\varepsilon\subset[-L,L]$ una grilla de paso $\varepsilon$ con $m\le3L/\varepsilon$ puntos. Frank--Wolfe~\cite{Jag13} sobre $\Prob(Z_\varepsilon)$ es
+\[
+\pi^{(t+1)}=(1-\gamma_t)\,\pi^{(t)}+\gamma_t\,\delta_{y_{j^\star}},\qquad j^\star\in\argmax_jD_{\pi^{(t)},X}(y_j),\qquad\gamma_t=2/(t+2).
+\]
+Por~\eqref{eq:dir} el subproblema lineal se resuelve en el vértice donde $D\le1$ está más violada. Cada iteración cuesta $O(nm)$, y el método para cuando $\max_jD_{\pi^{(t)},X}(y_j)-1\le\eta$.
+
+\begin{proposicion}\label{prop:fw}\Lean\
+Sea $\kappa=\max_i(\max_jA_{ij}/\min_jA_{ij}-1)$ y $\pihat_\varepsilon$ un maximizador de $\ell_X$ sobre $\Prob(Z_\varepsilon)$. Para todo $t\ge1$, $\ell_X(\pihat_\varepsilon)-\ell_X(\pi^{(t)})\le2\kappa^2/(t+2)$, y si $X\in[-L,L]^n$ entonces $\kappa\le e^{2L^2}$.
+\end{proposicion}
+
+La prueba acota por $\kappa^2$ la constante de curvatura de~\cite[Teo.~1]{Jag13} (apéndice, Proposición~3.9). La tasa es sublineal con constante $e^{4L^2}$, y eso explica el costo de la búsqueda. Discretizar cuesta $\ell_X(\pihat)-\ell_X(\pihat_\varepsilon)\le e^{2L^2}\varepsilon$\IA, porque $\ell_X$ es $e^{2L^2}$-Lipschitz en $W_1$ sobre $\Prob([-L,L])$ (apéndice, Proposición~3.8), y $W_1(\pihat_\varepsilon,\pihat)\to0$~\cite[Prop.~1.8]{PS25}, sin tasa.
+
+\textbf{Fase 2.} Para $X$ genérico, $n\ge CL^4$ y $\varepsilon<\varepsilon_0(X)$, las componentes conexas de $\supp(\pihat_\varepsilon)$ en la grilla tienen 1 o 2 puntos, su número es $|\supp(\pihat)|$ y $W_1(\pihat,\pihat_\varepsilon)\le O_X(\varepsilon^{1/3})$~\cite[Teo.~1.9]{PS25}. La fusión cambia cada par vecino por un átomo en su promedio ponderado, y antes de Newton se certifican el número $k$ de átomos de la mezcla fusionada $\tilde\pi$ y su cercanía a $\pihat$. Si $D_{\tilde\pi,X}\le1-c_2$ lejos del soporte, $\max D_{\tilde\pi,X}\le1+\delta$ y el hessiano en los pesos es $\preceq-\lambda I$, \cite[Prop.~3.1]{PS25} acota $W_1(\tilde\pi,\pihat)$ en términos de $c_2$, $\delta$ y $\lambda$. Con esa cota, márgenes de orden $e^{4L^2}$ en $D''_{\tilde\pi,X}$ sobre los átomos y en $1-D_{\tilde\pi,X}$ lejos de ellos dan $|\supp(\pihat)|\le k$~\cite[Prop.~3.4]{PS25}, y la otra desigualdad es elemental.
+
+\begin{proposicion}[{\cite[Prop.~3.3]{PS25}}]\label{prop:w1atomos}
+Sea $\nu=\sum_{j=1}^kp_j\delta_{y_j}$ con $k\ge2$, $d_j$ la distancia de $y_j$ al átomo más cercano y $\Delta(\nu)=\min_jp_jd_j$. Si $W_1(\nu,\mu)<\Delta(\nu)/3$, entonces $|\supp(\mu)|\ge k$.
+\end{proposicion}
+\begin{proof}
+Los intervalos $(y_j-d_j/3,y_j+d_j/3)$ son disjuntos. Si $\mu$ tiene menos de $k$ átomos, alguno tiene $\mu$-medida cero, y todo acoplamiento mueve la masa $p_j$ de $y_j$ una distancia al menos $d_j/3$.
+\end{proof}
+
+\textbf{Fase 3.} Conocido $k$, $\pihat$ es el cero de $\gamma_k(\pi)=(D_{\pi,X}(y_j)-1,\,D'_{\pi,X}(y_j))_{j\le k}$, el gradiente de $\ell_X$ en $\Pi_k$ salvo factores $p_j$, y se aplica Newton desde $\tilde\pi$, a $O(nk^2)$ por paso. El costo total es $K+C\,nk^2\log\log(1/\delta)$ con $K$ dependiente de $X$, no explícito porque $\varepsilon_0(X)$ no lo es.
+
+\section{La pregunta teórica: un criterio para Newton}\label{sec:teorica}
+
+Una función convexa $F$ es autoconcordante si $g(t)=F(w+tv)$ cumple $|g'''|\le2\,g''^{3/2}$ para todo $w$ y toda dirección $v$, y entonces hay un umbral absoluto para el decremento de Newton bajo el cual el paso puro converge cuadráticamente~\cite[§9.6]{BV04}.\pendiente{Copiar el umbral de~\cite[§9.6.4]{BV04}.} En los pesos, $F(w)=-\sum_i\log(a_i^\top w)$, con $a_i^\top$ las filas de $A$, es autoconcordante en $\{Aw>0\}$~\cite[§9.6]{BV04}.\Lean\ Esto no da un criterio: el óptimo en la grilla tiene casi todos los $w_j=0$, y $\nabla^2F=A^\top\operatorname{diag}((Aw)_i^{-2})A$ tiene columnas vecinas casi paralelas. En el soporte no es singular.
+
+\begin{proposicion}\label{prop:rango}\Lean\
+Sea $d=1$, $y_1<\dots<y_k$ y al menos $k$ datos distintos. Entonces $A_S=(\varphi_1(x_i-y_j))_{i\le n,j\le k}$ tiene rango $k$, y $A_S^\top\operatorname{diag}((A_Sw)_i^{-2})A_S\succ0$ si $A_Sw>0$.
+\end{proposicion}
+\begin{proof}\IA\
+Como $\varphi_1(x-y)=(2\pi)^{-1/2}e^{-x^2/2}e^{-y^2/2}e^{xy}$, si $A_Sc=0$ la función $\sum_jc_je^{-y_j^2/2}e^{y_jx}$ se anula en $k$ puntos distintos, y el Lema~\ref{lema:ceros} con $d_j=1$ da $c=0$. Para $v\ne0$, $v^\top A_S^\top\operatorname{diag}((A_Sw)_i^{-2})A_Sv=\sum_i(A_Sv)_i^2/(A_Sw)_i^2>0$.
+\end{proof}
+
+\begin{proposicion}\label{prop:contra}\Nuevo\Lean\
+Sea $d=1$, $n=1$, $k\ge2$, $\pi=\sum_jp_j\delta_{y_j}$ con $p_j>0$ y $f(y_1)=-\log P_\pi(x_1)$ como función de $y_1\in\R$, con lo demás fijo. Con $u=x_1-y_1$ y $w=p_1\varphi_1(u)/P_\pi(x_1)$:
+\[
+f''=w-w(1-w)\,u^2,\qquad f'''=3w(1-w)\,u-w(1-w)(1-2w)\,u^3.
+\]
+En particular $f''<0$ si $u^2>1/(1-w)$, y existe $y_1\in\R$ con $f''(y_1)=0$ y $f'''(y_1)=w\,u\,(2-w)\ne0$.
+\end{proposicion}
+\begin{proof}
+Como $\partial_{y_1}P_\pi(x_1)=p_1\varphi_1(u)\,u$, tenemos $f'=-wu$, $\partial_{y_1}w=w(1-w)u$ y $\partial_{y_1}u=-1$, y derivando salen las fórmulas. La función $y_1\mapsto u^2(1-w)$ es continua, vale $0$ en $y_1=x_1$ y tiende a $\infty$ cuando $|y_1|\to\infty$, porque $P_\pi(x_1)\ge p_2\varphi_1(x_1-y_2)>0$ y entonces $w\to0$. Luego hay $y_1$ con $u^2=1/(1-w)$, donde $f''=0$ y $f'''=w(1-w)u\big(3-\frac{1-2w}{1-w}\big)=wu(2-w)$.
+\end{proof}
+
+Con $x_1=0$, $p=(1/2,1/2)$, $y_2=0$ e $y_1=2$ sale $w=1/(1+e^2)$ y $f''\approx-0.301$. Así $-\ell_X$ no es convexa en las posiciones ni autoconcordante.\Lean\ Para $n>1$ cada sumando tiene esta forma, así que la regla de la suma no sirve y una cota tiene que usar la curvatura de la suma completa. En nuestras mezclas ajustadas $f''<0$ en el $12\%$ a $58\%$ del rango de los datos (apéndice, Tabla~16).
+
+\begin{teorema}[{\cite[Teo.~1.3]{PS25}}]\label{teo:local}\Lean\
+Si valen (II) y (III) en $X$ con $\pihat\in\Pi_k$, entonces \textup{(A)} $\ell_X$ es $c$-fuertemente cóncava en una vecindad de $\pihat$ en $\Pi_k$, para algún $c>0$, \textup{(B)} en una vecindad abierta de $X$ en $\R^n$, $\pihat(\tilde X)\in\Pi_k$ y $\tilde X\mapsto\pihat(\tilde X)$ es suave, y \textup{(C)} EM converge linealmente en una vecindad de $\pihat$ en $\Pi_k$.
+\end{teorema}
+
+(B) sale de la función implícita y (C) del teorema de Ostrowski (apéndice, Teorema~3.4). (A) justifica Newton, y no sale de la concavidad en $\pi$ porque $\Pi_k$ incluye las posiciones.
+
+\begin{proof}[Prueba de (A)]
+Para $p>0$ e $y$ con coordenadas distintas sea $\pi=\sum_jp_j\delta_{y_j}$, sin pedir masa 1, y $\Phi(p,y)=\ell_X(\pi)-\sum_jp_j$. Como $\partial_{p_j}\Phi=D_{\pi,X}(y_j)-1$ y $\partial_{y_j}\Phi=p_jD'_{\pi,X}(y_j)$, $\pihat$ es crítico y $\Phi=\ell_X-1$ en $\Pi_k$. Sea $(a,b)\in\R^{2k}$, $u_{lj}=x_l-y_j$ y $P_l(t)=\sum_j(p_j+ta_j)\varphi_1(u_{lj}-tb_j)$. Entonces $P_l'(0)=\sum_j(a_j+p_jb_ju_{lj})\varphi_1(u_{lj})$ y $P_l''(0)=\sum_j(2a_jb_ju_{lj}+p_jb_j^2(u_{lj}^2-1))\varphi_1(u_{lj})$. Como $D'_{\pi,X}$ y $D''_{\pi,X}$ son los promedios de $(x_l-y)\varphi_1(x_l-y)/P_\pi(x_l)$ y $((x_l-y)^2-1)\varphi_1(x_l-y)/P_\pi(x_l)$,
+\[
+\frac{d^2}{dt^2}\Phi(p+ta,y+tb)\Big|_{t=0}=\sum_{j=1}^k\big(2a_jb_jD'_{\pi,X}(y_j)+p_jb_j^2D''_{\pi,X}(y_j)\big)-\frac1n\sum_{l=1}^n\Big(\frac{P_l'(0)}{P_\pi(x_l)}\Big)^2,
+\]
+y en $\pihat$, donde $D'_{\pihat,X}(y_j)=0$, el hessiano $H=\nabla^2\Phi(\pihat)$ cumple
+\begin{equation}\label{eq:hess}
+(a,b)^\top H\,(a,b)=\sum_{j=1}^kp_jb_j^2\,D''_{\pihat,X}(y_j)-\frac1n\sum_{l=1}^n\Big(\frac{P_l'(0)}{P_{\pihat}(x_l)}\Big)^2.
+\end{equation}
+Por (III) los dos términos son $\le0$. Si la suma es cero, $b=0$ y $\sum_ja_j\varphi_1(x_l-y_j)=0$ para todo $l$, y como hay al menos $k$ datos distintos (Proposición~\ref{prop:unica}), la Proposición~\ref{prop:rango} da $a=0$. Así $H\prec0$.\Lean\ Por continuidad hay $c>0$ y una bola $B$ alrededor de $\pihat$ con $\nabla^2\Phi\preceq-cI$ en $B$, y en el convexo $B\cap\Pi_k$, $\ell_X=\Phi+1$.
+\end{proof}
+
+Con (A) la autoconcordancia vuelve localmente: si en la bola la tercera derivada está acotada por $M_3$, para $g(t)=-\ell_X(\pi+tv)$ tenemos $|g'''|\le M_3\norm{v}^3$ y $g''\ge c\norm{v}^2$, luego $|g'''|\le M_3c^{-3/2}g''^{3/2}$.\Lean\ Pero $c$ debe valer en toda la bola y no es calculable. El criterio siguiente usa el hessiano solo en el punto actual.
+
+\subsection{Un criterio de Kantorovich}\label{sec:kant}
+
+Con $s_j=\log p_j$ y $z=(s,y)\in\R^k\times(\R^d)^k$ ponemos, sin restricciones y con $\pi=\sum_je^{s_j}\delta_{y_j}$,
+\[
+\tilde\ell(s,y)=\frac1n\sum_{i=1}^n\log\Big(\sum_{j=1}^ke^{s_j}\varphi_d(x_i-y_j)\Big)-\sum_{j=1}^ke^{s_j}.
+\]
+Como $\partial_{s_j}\tilde\ell=p_j(D_{\pi,X}(y_j)-1)$, $\nabla_{y_j}\tilde\ell=p_j\nabla D_{\pi,X}(y_j)$ y $\sum_jp_jD_{\pi,X}(y_j)=1$, en un punto crítico $\sum_jp_j=1$, $D_{\pi,X}(y_j)=1$ y $\nabla D_{\pi,X}(y_j)=0$ para todo $j\le k$.\Lean
+
+\begin{proposicion}\label{prop:tercera}\Nuevo\Lean\
+Sea $\rho\ge\max_{i,j}\norm{x_i-y_j}_2$ y $\Lambda=(1+\rho^2)^{1/2}$. Para todo $v$ con $\norm{v}_2=1$, $|D^3\tilde\ell(z)[v,v,v]|\le2\Lambda^3+\tfrac32\Lambda+\max_jp_j$.
+\end{proposicion}
+\begin{proof}
+Sea $v=(ds,dy)$ y fijamos $i\le n$. Con $u_j=x_i-y_j$ y $\theta_j(t)=s_j+t\,ds_j-\norm{u_j-t\,dy_j}_2^2/2$, $\log P_\pi(x_i)=\log\sum_je^{\theta_j(t)}$ salvo una constante, con $\theta_j'(0)=a_j=ds_j+\langle u_j,dy_j\rangle$, $\theta_j''=b_j=-\norm{dy_j}_2^2$ y $\theta_j'''=0$. Sea $J$ aleatorio con $P(J=j)=p_j\varphi_d(u_j)/P_\pi(x_i)$. Derivando tres veces el logaritmo de la suma de exponenciales,
+\[
+\frac{d^3}{dt^3}\log P_\pi(x_i)\Big|_{t=0}=\kappa_3(a_J)+3\operatorname{Cov}(a_J,b_J),
+\]
+con $\kappa_3$ el tercer momento central. Por Cauchy--Schwarz $|a_j|\le(1+\norm{u_j}_2^2)^{1/2}(ds_j^2+\norm{dy_j}_2^2)^{1/2}\le\Lambda$, y $b_j\in[-1,0]$, luego $|\kappa_3(a_J)|\le2\Lambda\operatorname{Var}(a_J)\le2\Lambda^3$ y $|\operatorname{Cov}(a_J,b_J)|\le\Lambda/2$. El término $-\sum_je^{s_j}$ aporta $-\sum_jp_j\,ds_j^3$, de valor absoluto a lo más $\max_jp_j$.
+\end{proof}
+
+\begin{proposicion}\label{prop:kant}\Nuevo\IA\
+Sea $z_0=(s_0,y_0)$, $g=\nabla\tilde\ell(z_0)$, $H=\nabla^2\tilde\ell(z_0)$ invertible, $\eta=\norm{H^{-1}g}_2$, $\beta=\norm{H^{-1}}_2$, $\rho_r=\max_{i,j}\norm{x_i-y_{0,j}}_2+2\eta$ y
+\[
+M=2(1+\rho_r^2)^{3/2}+\tfrac32(1+\rho_r^2)^{1/2}+e^{2\eta}\max_jp_{0,j}.
+\]
+Si $h=\beta M\eta\le1/2$, la iteración de Newton para $\nabla\tilde\ell=0$ desde $z_0$ está bien definida y converge a un punto crítico $z^*$ con $\norm{z^*-z_0}_2\le t^*=(1-\sqrt{1-2h})/(\beta M)\le2\eta$, el único en $\bar B(z_0,t^*)$. Si $h<1/2$ la convergencia es cuadrática. Si además $\lambda_{\max}(H)+Mt^*<0$, $z^*$ es un máximo local estricto de $\tilde\ell$.
+\end{proposicion}
+\begin{proof}
+En $\bar B(z_0,2\eta)$ tenemos $\norm{x_i-y_j}_2\le\rho_r$ y $p_j\le e^{2\eta}p_{0,j}$. Por la Proposición~\ref{prop:tercera}, y porque la norma de una forma trilineal simétrica se alcanza en la diagonal, $\nabla^2\tilde\ell$ es $M$-Lipschitz en esa bola. El resto es el teorema de Kantorovich~\cite[Teo.~12.6.2]{OR70}. Para lo último, $\nabla^2\tilde\ell(z)\preceq(\lambda_{\max}(H)+M\norm{z-z_0}_2)I$.
+\end{proof}
+
+El test usa el hessiano solo en $z_0$, con $\beta=1/\min_l|\lambda_l(H)|$, y $M$ no depende de $\min_jp_j$ ni tiene factores $e^{L^2}$. Certifica un punto crítico, y que sea el NPMLE se revisa con la Proposición~\ref{prop:gap}. \pendiente{Verificar el enunciado en~\cite{OR70} y comparar con~\cite[Prop.~D.1]{PS25}.} En $d=1$ (Tabla~\ref{tab:resumen}) el test pasa en las iteraciones 1, 11 y 2, y el error baja de $10^{-8}$ en las iteraciones 2, 11 y 3: pasa cuando la convergencia ya es cuadrática, y no antes, con $h$ entre $57$ y $1.5\cdot10^7$ en $z_0$. $M$ es conservadora ($|D^3\tilde\ell|/M$ entre $1.3\cdot10^{-4}$ y $1.3\cdot10^{-3}$), pero con la tercera derivada medida el test pasaría a lo más una iteración antes, así que pesan igual $\beta$ y $\eta$. El caso lento, átomos cercanos, está cerca de una configuración degenerada, donde esperamos un hessiano mal condicionado.
+
+\section{La pregunta algorítmica: PDHG en lugar de Frank--Wolfe}\label{sec:pdhg}
+
+El método de Chambolle y Pock~\cite{CP11} resuelve $\min_w\max_\nu\langle Kw,\nu\rangle+G(w)-F^*(\nu)$ con un paso proximal en cada variable y una extrapolación. Si $G$ y $F^*$ son convexas, propias y semicontinuas inferiormente, hay un punto silla y $\tau\sigma\norm{K}^2<1$, converge y la brecha parcial ergódica decae como $O(1/N)$~\cite[Teo.~1]{CP11}. El problema~\eqref{eq:silla} tiene esa forma con $K=-A$, $G$ la indicatriz de $\Delta_m$ y $F^*(\nu)=-1-\frac1n\sum_i\log(n\nu_i)$, y los pasos tienen forma cerrada:\Lean
+\begin{gather*}
+w^{t+1}=\Proj_{\Delta_m}(w^t+\tau A^\top\nu^t),\qquad\bar w^{t+1}=2w^{t+1}-w^t,\\
+\nu_i^{t+1}=\tfrac12\Big(a_i+\sqrt{a_i^2+4\sigma/n}\Big),\qquad a_i=\nu_i^t-\sigma(A\bar w^{t+1})_i,
+\end{gather*}
+pues el paso en $\nu_i$ maximiza $\frac1n\log(n\nu_i)-\nu_i(A\bar w^{t+1})_i-\frac1{2\sigma}(\nu_i-\nu_i^t)^2$, con condición $\nu_i^2-a_i\nu_i-\sigma/n=0$. El paso en $w$ mueve peso hacia donde $(A^\top\nu)_j\approx D_{\pi,X}(y_j)$ es grande, en todos los átomos a la vez, y puede anular pesos, que Frank--Wolfe con paso $2/(t+2)$ nunca anula. Cuesta $O(nm+m\log m)$, como Frank--Wolfe, y el Teorema~\ref{teo:dual} da el certificado $\operatorname{gap}(w^t,\nu^t)$.
+
+Bajo complementariedad estricta PDHG identifica $\supp(\hat w)$ en tiempo finito, sin cota, y luego converge linealmente~\cite[Teos.~3.3 y~3.11]{LFP18}. (II) la da en el problema continuo, no en la grilla.
+
+\begin{proposicion}\label{prop:margen}\Nuevo\Lean\
+Sea $d=1$, $X\in[-L,L]^n$, $Z_\varepsilon\subset[-L,L]$ una grilla, $\pihat_\varepsilon$ un maximizador de $\ell_X$ sobre $\Prob(Z_\varepsilon)$ e $y_s$ un átomo de $\pihat_\varepsilon$ con $y_s\pm\varepsilon\in Z_\varepsilon$. Entonces $0\le1-D_{\pihat_\varepsilon,X}(y_s\pm\varepsilon)\le e^{2L^2}\varepsilon^2$.
+\end{proposicion}
+\begin{proof}\IA\
+Sea $D=D_{\pihat_\varepsilon,X}$. Por la versión restringida de la Proposición~\ref{prop:lindsay}, $D\le1$ en $Z_\varepsilon$ y $D(y_s)=1$. Como $|(u^2-1)e^{-u^2/2}|\le1$ y $P_{\pihat_\varepsilon}(x_i)\ge(2\pi)^{-1/2}e^{-2L^2}$, para todo $y\in\R$
+\[
+|D''(y)|=\Big|\frac1n\sum_{i=1}^n\frac{((x_i-y)^2-1)\,\varphi_1(x_i-y)}{P_{\pihat_\varepsilon}(x_i)}\Big|\le e^{2L^2}.
+\]
+Por Taylor $D(y_s+\varepsilon)+D(y_s-\varepsilon)\ge2-e^{2L^2}\varepsilon^2$, y como cada sumando es a lo más 1, cada uno es al menos $1-e^{2L^2}\varepsilon^2$.
+\end{proof}
+
+Así los vecinos de un átomo fuera del soporte tienen holgura $O(\varepsilon^2)$. PDHG con reinicios converge linealmente en programas lineales~\cite{AHLL23}, bajo una cota de error lineal. Aquí esa cota falla: fuera del soporte el primal crece linealmente con pendiente $1-D_{\pi,X}(y_j)$, pero en el soporte y en $\nu$ solo cuadráticamente.\IA\ Bajo una cota de error cuadrática PDHG con reinicios también converge linealmente~\cite{Fer23}. El dual crece cuadráticamente, como prueban localmente Zhang, Cui, Sen y Toh~\cite[Prop.~2]{ZCST24}, y en nuestra notación globalmente: con $c=\max_i1/\max_jA_{ij}$, para todo $\nu$ factible en~\eqref{eq:dual} el objetivo dual en $\hat\nu$ supera al de $\nu$ en al menos $\norm{\nu-\hat\nu}_2^2/(2nc^2)$\Nuevo\IA\ (apéndice, Proposición~5.2). No sabemos si esto da la cota de~\cite{Fer23}, que es sobre la brecha suavizada e involucra a $w$, así que no tenemos prueba de convergencia lineal para nuestro problema.\pendiente{Ver si la Proposición~5.2 del apéndice da la cota de error de~\cite{Fer23}.} Nuestra variante reinicia desde el mejor entre el iterado y el promedio de la época cuando la brecha exacta bajó en un factor fijo desde el último reinicio, o bajó menos y volvió a subir (apéndice, Sección~5.3).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.64\linewidth]{simulador/figuras/fig_pesos.pdf}
+\caption{Mejor brecha exacta hasta cada iteración en la grilla, mediana y rango sobre 5 semillas; arriba $d=1$, abajo $d=2$ y $d=3$. En gris, el margen de complementariedad de la referencia; las marcas indican desde cuándo el soporte coincide con el suyo.}\label{fig:pesos}
+\end{figure}
+
+En $d=1$ (Figura~\ref{fig:pesos}) Frank--Wolfe llega a brecha $10^{-3}$ en una mediana de 608, 205 y 541 iteraciones, contra 1169, 1332 y 1407 de PDHG con reinicios. Este llega a $10^{-5}$ en 13 de 15 semillas contra 9 de Frank--Wolfe, pero nadie llega a $10^{-7}$ en 20000 iteraciones, y los reinicios identifican el soporte en 3, 0 y 1 de 5 semillas: el margen tiene medianas de $1.6\cdot10^{-6}$ a $1.5\cdot10^{-5}$, el nivel que la brecha alcanza solo al final. En $d\ge2$, con grillas gruesas, el margen sube a entre $9.6\cdot10^{-5}$ y $1.1\cdot10^{-3}$ y PDHG con reinicios identifica el soporte en 13 de 15 corridas, pero EM en los pesos es igual de rápido o más. Como fase 1 seguida de fusión y Newton, en 15 instancias de $d=1$ se resuelven, según la tolerancia de $10^{-2}$ a $10^{-5}$, 0, 1, 11 y 15 con Frank--Wolfe y 1, 4, 10 y 13 con PDHG, y donde ambas resuelven, la de PDHG cuesta una mediana de $6.2$ veces más.
+
+\section{La pregunta computacional}\label{sec:comp}
+
+En $d=1$ usamos datos sintéticos subgaussianos con pocos átomos separados, átomos cercanos y una mezcla continua, $n=500$ y una grilla de 200 puntos (código en \texttt{simulador}). La brecha fina, máximo de $D_{\pi,X}-1$ en una grilla fina refinado por ascenso local, es una cota inferior de $\sup_yD_{\pi,X}-1$, no un certificado.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}lrrrrcrrrr@{}}
+\toprule
+& \multicolumn{4}{c}{Iteraciones hasta brecha $10^{-4}$} & Átomos & \multicolumn{4}{c}{Newton desde la fusión}\\
+\cmidrule(lr){2-5}\cmidrule(l){7-10}
+Datos & FW & PDHG & PDHG-R & EM & FW / EM & $k^*$ & Iter. & Test & $h$ en $z_0$ \\
+\midrule
+separados & 533 & 19086 & 9499 & 4601 & 6 / 14 & 3 & 3 & 1 & $57$ \\
+cercanos & 1235 & 2831 & 8835 & 3510 & 22 / 58 & 3 & 12 & 11 & $1.5\cdot10^{7}$ \\
+continua & 2610 & 5681 & 5115 & 5523 & 17 / 40 & 4 & 3 & 2 & $2.3\cdot10^{4}$ \\
+\bottomrule
+\end{tabular}
+\caption{Resumen en $d=1$, semilla 0. PDHG-R: con reinicios. EM: en los pesos. Átomos: pesos mayores que $10^{-3}$. $k^*$: átomos tras la fusión. Test: primera iteración en que pasa el test de Kantorovich. Fuente: apéndice, Tablas~12 y~15.}\label{tab:resumen}
+\end{table}
+
+Frank--Wolfe es el método de pesos más rápido, en 0.014 a 0.064 segundos, y Newton desde la fusión termina en 3 a 12 iteraciones, en menos de $2\cdot10^{-3}$ segundos, con brecha fina menor que $10^{-15}$. EM deja más átomos espurios, porque su actualización multiplicativa no da ceros exactos. Con la fase 1 a $10^{-4}$ Newton falla en 4 de 15 instancias, en 3 porque un peso tiende a cero. Para $n$ de 50 a 2000 hay entre 2 y 5 átomos, así que Newton sigue en dimensión baja.\pendiente{Escalamiento del tiempo con $n$. Hardware.} En los promedios de bateo de 2005 de~\cite{Bro08}, $n=567$, la tubería da 10 átomos, Newton converge en 4 iteraciones con brecha fina $2\cdot10^{-15}$ y el test pasa en la iteración 3, mientras PDHG con reinicios deja 46 átomos y EM en los pesos 70.
+
+Con $k$ fijo, EM es $p_j\leftarrow p_jD_{\pi,X}(y_j)$, $y_j\leftarrow\sum_iw_i(y_j)x_i/\sum_iw_i(y_j)$ con $w_i(y)=\varphi_d(x_i-y)/P_\pi(x_i)$, y sus puntos fijos con $p_j>0$ cumplen $D_{\pi,X}(y_j)=1$ y $\nabla D_{\pi,X}(y_j)=0$, sin $D_{\pi,X}\le1$.\Lean\ Un punto estacionario con $D_{\pi,X}\le1$ es un NPMLE, luego óptimo global entre mezclas de $k$ componentes, y si $\sup_yD_{\pi,X}>1$ no es un NPMLE.\Lean\ En 20 reinicios desde datos al azar, con $k<k^*$ EM converge siempre a un mismo valor menor que el del NPMLE, y solo el certificado lo delata ($26$, $3.6\cdot10^{-4}$ y $0.31$). Con $k=k^*$ EM llega al NPMLE en 20, 2 y 6 de 20 reinicios (separados, cercanos, continua) y Newton en 8, 0 y 0.
+
+\section{Dimensión alta y frontera}\label{sec:dim}
+
+Para todo $d$ valen la concavidad, la existencia, la Proposición~\ref{prop:lindsay}, la cota de brecha, el Teorema~\ref{teo:dual} y la autoconcordancia en los pesos. La unicidad puede fallar~\cite[§4]{PS25} y vale para casi todo $X$~\cite{Wan26b}, y la cota $CL^2$ es falsa:
+
+\begin{proposicion}[{\cite[Prop.~4.2]{PS25}}]\label{prop:esfera}
+Sea $d\ge2$. Para $R$ grande existen $X_n\in(\R^d)^n$ con $\norm{x_i}_2\le R$ tales que $|\supp(\pihat^{(n)})|\to\infty$ para cualquier elección de un NPMLE $\pihat^{(n)}$ de $X_n$.
+\end{proposicion}
+
+Para datos uniformes en una esfera de radio $R$ grande el NPMLE es la uniforme en una esfera de radio $r<R$~\cite[Lema~4.1]{PS25}, y aproximándola con datos finitos sale la proposición. Sobre $\Prob([-M,M]^d)$, con datos de una mezcla en el cubo, el soporte es $O_P((\log n/\log\log n)^d)$~\cite[Teo.~1.1]{HSW26}, y el caso sin restricciones está abierto. Sin un análogo del Teorema~\ref{teo:generico} no hay garantía para Newton.\pendiente{\cite{Wan26b} y~\cite{HSW26} son preprints de 2026 que ningún autor ha leído.} Una grilla tiene $\varepsilon^{-d}$ puntos y el oráculo de Frank--Wolfe es maximizar la función no cóncava $D_{\pi,X}$ en $K$, lo que hace caro certificar.\pendiente{¿Lipschitz de $D_{\pi,X}$ más una red en $K$? ¿Proposición~\ref{prop:rango} en $d\ge2$?} En $d=2$ y $3$ Newton desde la fusión llega a brecha fina del orden de $10^{-15}$ en uno de 8 casos, y en la grilla la brecha fina queda entre $1.7\cdot10^{-3}$ y $0.40$.
+
+\section{Conclusiones}\label{sec:concl}
+
+Teórica: el test de Kantorovich de la Proposición~\ref{prop:kant} es un criterio explícito y computable, con una constante sin factores $e^{L^2}$ y el hessiano solo en el punto actual. No viene de la autoconcordancia, que falla en las posiciones, sino de una cota de la tercera derivada, y es a posteriori: pasa cuando Newton ya converge cuadráticamente. Un criterio a priori sigue abierto.
+
+Algorítmica: PDHG conserva la certificación, porque la brecha exacta vale para cualquier par, pero no la identificación del soporte, porque en una grilla la holgura es $O(\varepsilon^2)$ y la cota de error es cuadrática. Quedan abiertas una cota para la iteración de identificación y la cota de error de~\cite{Fer23} para~\eqref{eq:silla}. Una extensión es la variante acelerada: con $\nu_i\le1/\max_jA_{ij}$, que no cambia los puntos silla si $n\ge2$, $F^*$ es fuertemente convexa.\Lean
+
+Computacional: en $d=1$ Frank--Wolfe, fusión y Newton es lo más rápido y preciso, y fijar $k$ solo sirve al final. En $d\ge2$ se pierden la garantía de Newton y la grilla barata. Quedan (II) y (III) en $d\ge2$, una cota polilogarítmica sin restricciones, una certificación no exponencial en $d$ y el escalamiento del tiempo con $n$.
+
+\section{Formalización y uso de IA}\label{sec:ia}
+
+\Nuevo\ marca un enunciado que no tomamos de una referencia, \Lean\ uno verificado por completo en Lean y \IA\ un argumento propuesto por la IA que los autores no han verificado. El proyecto de Lean~4 con Mathlib en \texttt{npmle\_lean} compila sin \texttt{sorry} con los axiomas estándar. Sus enunciados y pruebas los escribió una IA y otro agente de IA los auditó. Falta que una persona revise que cada enunciado formal diga lo mismo que el texto (apéndice, Sección~10). Usamos Claude Code (Anthropic) entre el 21 y el 27 de noviembre de 2026: extrajo y discutió con nosotros las fuentes, propuso los argumentos \IA, escribió el simulador y la formalización y redactó este documento y el apéndice. Ningún autor ha revisado el código ni la correspondencia de los enunciados en Lean. La declaración completa está en el apéndice, Sección~11, y el registro, en \texttt{notes.md}.\pendiente{Los autores deben completar la declaración.}
+
+\begingroup
+\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{0pt}
+
+\bibitem{AHLL23} D.~Applegate, O.~Hinder, H.~Lu, M.~Lubin. Faster first-order primal-dual methods for linear programming using restarts and sharpness. \emph{Math. Program.}, 2023.
+
+\bibitem{BV04} S.~Boyd, L.~Vandenberghe. \emph{Convex Optimization}. Cambridge University Press, 2004.
+
+\bibitem{Bro08} L.~D.~Brown. In-season prediction of batting averages: a field test of empirical Bayes and Bayes methodologies. \emph{Ann. Appl. Stat.}, 2(1):113--152, 2008.
+
+\bibitem{CP11} A.~Chambolle, T.~Pock. A first-order primal-dual algorithm for convex problems with applications to imaging. \emph{J. Math. Imaging Vis.}, 40:120--145, 2011.
+
+\bibitem{Fer23} O.~Fercoq. Quadratic error bound of the smoothed gap and the restarted averaged primal-dual hybrid gradient. \emph{Open J. Math. Optim.}, 4, 2023.
+
+\bibitem{HSW26} Han, Shen, Wu. Self-regularization and structural adaptation of NPMLE for Gaussian mixture models in all dimensions. arXiv:2610.40566, 2026.
+
+\bibitem{Jag13} M.~Jaggi. Revisiting Frank--Wolfe: projection-free sparse convex optimization. \emph{ICML}, 427--435, 2013.
+
+\bibitem{KW56} J.~Kiefer, J.~Wolfowitz. Consistency of the maximum likelihood estimator in the presence of infinitely many incidental parameters. \emph{Ann. Math. Stat.}, 887--906, 1956.
+
+\bibitem{KM14} R.~Koenker, I.~Mizera. Convex optimization, shape constraints, compound decisions, and empirical Bayes rules. \emph{J. Amer. Stat. Assoc.}, 109(506):674--685, 2014.
+
+\bibitem{LFP18} J.~Liang, J.~Fadili, G.~Peyré. Local linear convergence analysis of primal-dual splitting methods. \emph{Optimization}, 67, 2018.
+
+\bibitem{Lin83} B.~G.~Lindsay. The geometry of mixture likelihoods: a general theory. \emph{Ann. Stat.}, 86--94, 1983.
+
+\bibitem{OR70} J.~M.~Ortega, W.~C.~Rheinboldt. \emph{Iterative Solution of Nonlinear Equations in Several Variables}. Academic Press, 1970.
+
+\bibitem{PS25} Y.~Polyanskiy, M.~Sellke. Nonparametric MLE for Gaussian location mixtures: certified computation and generic behavior. arXiv:2503.20193, 2025.
+
+\bibitem{PW20} Y.~Polyanskiy, Y.~Wu. Self-regularizing property of nonparametric maximum likelihood estimator in mixture models. arXiv:2008.08244, 2020.
+
+\bibitem{Wan26b} H.~Wang. Almost-sure uniqueness of the Gaussian location NPMLE. arXiv:2609.23903, 2026.
+
+\bibitem{ZCST24} Y.~Zhang, Y.~Cui, B.~Sen, K.-C.~Toh. On efficient and scalable computation of the nonparametric maximum likelihood estimator in mixture models. \emph{J. Mach. Learn. Res.}, 25, 2024.
+
+\end{thebibliography}
+\endgroup
+
+\end{document}

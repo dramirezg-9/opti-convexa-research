@@ -1,0 +1,246 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noquoting,es-nodecimaldot,es-tabla]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{adjustbox}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+% Marcas de trabajo. Redefinir como vacías antes de entregar.
+%   \pendiente{...} : falta escribir, probar o medir.
+%   \IA             : argumento propuesto por la IA, no tomado de una referencia, sin verificar.
+\newcommand{\pendiente}[1]{\textcolor{red!75!black}{[\textsc{Pendiente:} #1]}}
+\newcommand{\IA}{\textcolor{orange!80!black}{\textsuperscript{[IA]}}}
+%   \Lean           : enunciado verificado por completo en Lean (Sección "Formalización en Lean" del documento principal).
+\newcommand{\Lean}{\textcolor{green!45!black}{\textsuperscript{[Lean]}}}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Prob}{\mathcal{P}}
+\newcommand{\pihat}{\widehat{\pi}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Proj}{\operatorname{Proj}}
+\newcommand{\norm}[1]{\lVert #1 \rVert}
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+\newtheorem{teorema}{Teorema}[section]
+\newtheorem{proposicion}[teorema]{Proposición}
+\newtheorem{lema}[teorema]{Lema}
+\theoremstyle{definition}
+\newtheorem{definicion}[teorema]{Definición}
+\theoremstyle{remark}
+\newtheorem{observacion}[teorema]{Observación}
+
+\setlength{\emergencystretch}{2em}
+
+% Enunciados con el número que tienen en el documento principal.
+\theoremstyle{plain}
+\newcommand{\nombre}{}
+\newtheorem*{enunciadoaux}{\nombre}
+\newenvironment{enunciado}[2]{\renewcommand{\nombre}{#1}\begin{enunciadoaux}[{#2}]}{\end{enunciadoaux}}
+
+\title{Apéndice de demostraciones\\[4pt] \large El NPMLE de mezclas gaussianas: de Newton certificado a métodos primal-dual}
+\author{Diego Ramírez \and Carlos Castillo}
+\date{Curso de Optimización Convexa\\[2pt] 27 de noviembre de 2026}
+
+\begin{document}
+\maketitle
+
+Estas son las pruebas que el documento principal remite a este apéndice, en su orden. Los números de resultados, ecuaciones, secciones y algoritmos son los del documento principal, y la notación también: $\varphi_d$, $P_\pi$ en (1), $\ell_X$ en (2), $K=\operatorname{conv}\{x_1,\dots,x_n\}$, $D_{\pi,X}$ en (4), la matriz $A_{ij}=\varphi_d(x_i-y_j)$ de la Sección~2.3 y $\Pi_k$, el conjunto de mezclas con exactamente $k$ átomos distintos.
+
+\section*{Sección 2: preliminares}
+
+\begin{enunciado}{Proposición 2.2}{del documento principal}\Lean\
+$\ell_X$ es cóncava en $\Prob(\R^d)$.
+\end{enunciado}
+\begin{proof}
+Sean $\pi,\pi'\in\Prob(\R^d)$ y $t\in[0,1]$. Como $\pi\mapsto P_\pi(x_i)$ es lineal por (1) y $\log$ es cóncavo:
+\begin{align*}
+\ell_X((1-t)\pi+t\pi')&=\frac1n\sum_{i=1}^n\log\big((1-t)P_\pi(x_i)+tP_{\pi'}(x_i)\big)\\
+&\ge(1-t)\,\ell_X(\pi)+t\,\ell_X(\pi').
+\end{align*}
+\end{proof}
+
+\begin{enunciado}{Proposición 2.4}{del documento principal}\Lean\
+Todos los NPMLE tienen el mismo vector $(P_{\pihat}(x_i))_{i\le n}$, y existe un NPMLE con a lo más $n$ átomos.
+\end{enunciado}
+\begin{proof}\IA\
+Si $\pi,\pi'$ son NPMLE con $P_\pi(x_i)\ne P_{\pi'}(x_i)$ para algún $i\le n$, la desigualdad de la prueba de la Proposición~2.2 con $t=1/2$ es estricta porque $\log$ es estrictamente cóncavo, y $(\pi+\pi')/2$ sería mejor que ambos.
+
+Sea $\gamma(y)=(\varphi_d(x_i-y))_{i\le n}\in\R^n$, $\Gamma=\gamma(K)$ y $V=\{(P_\pi(x_i))_{i\le n}:\pi\in\Prob(K)\}$. Tenemos $V=\operatorname{conv}\Gamma$. La contención $\supseteq$ sale de las mezclas finitas. Para la otra, $\operatorname{conv}\Gamma$ es compacto, y si $v=\int\gamma\,d\pi\notin\operatorname{conv}\Gamma$ existen $u\in\R^n$ y $c\in\R$ con $\langle u,v\rangle>c\ge\langle u,\gamma(y)\rangle$ para todo $y\in K$, lo que al integrar contra $\pi$ da $\langle u,v\rangle\le c$.
+
+Sea $\hat v\in V$ el vector de un NPMLE. No es interior a $V$, pues $(1+\varepsilon)\hat v$ tiene mayor $\sum_i\log v_i$. Luego hay un hiperplano $H=\{v:\langle u,v\rangle=c\}$ con $\hat v\in H$ y $\langle u,v\rangle\le c$ para todo $v\in V$. Escribimos $\hat v=\sum_l\lambda_l\gamma(y_l)$ como combinación convexa finita con $\lambda_l>0$. Como $\langle u,\gamma(y_l)\rangle\le c$ y el promedio es $c$, todos los $\gamma(y_l)$ están en $H$. Así $\hat v\in\operatorname{conv}(\Gamma\cap H)$, que vive en dimensión $n-1$, y por Carathéodory bastan $n$ puntos $y_1,\dots,y_n\in K$. La mezcla $\sum_l\lambda_l\delta_{y_l}$ es un NPMLE.
+\end{proof}
+
+\begin{enunciado}{Proposición 2.5}{del documento principal; \cite{Lin83}, \cite[Prop.~1.1]{PS25} para $d=1$}\Lean\
+Para $\pi,\pi'\in\Prob(\R^d)$ y $\pi_t=(1-t)\pi+t\pi'$:
+\begin{align}
+&\int D_{\pi,X}\,d\pi=1,\tag{5}\\
+&\frac{d}{dt}\ell_X(\pi_t)\Big|_{t=0^+}=\int D_{\pi,X}\,d(\pi'-\pi).\tag{6}
+\end{align}
+Además $\pi$ es un NPMLE si y solo si
+\begin{equation}
+D_{\pi,X}(y)\le1\quad\text{para todo }y\in\R^d.\tag{7}
+\end{equation}
+En ese caso, para todo $y\in\supp(\pi)$ tenemos $D_{\pi,X}(y)=1$, $\nabla D_{\pi,X}(y)=0$ y $\nabla^2D_{\pi,X}(y)\preceq0$.
+\end{enunciado}
+\begin{proof}
+Intercambiando suma e integral:
+\[
+\int D_{\pi,X}\,d\pi=\frac1n\sum_{i=1}^n\frac{P_\pi(x_i)}{P_\pi(x_i)}=1.
+\]
+Como $P_{\pi_t}(x_i)=P_\pi(x_i)+t\,(P_{\pi'}(x_i)-P_\pi(x_i))$,
+\[
+\frac{d}{dt}\ell_X(\pi_t)\Big|_{t=0^+}=\frac1n\sum_{i=1}^n\frac{P_{\pi'}(x_i)-P_\pi(x_i)}{P_\pi(x_i)}=\int D_{\pi,X}\,d\pi'-1,
+\]
+que es (6) por (5).
+
+\textbf{Necesidad.} Si $\pi$ es óptima, la derivada en la dirección $\pi'=\delta_y$ es $D_{\pi,X}(y)-1\le0$.
+
+\textbf{Suficiencia.} Por concavidad y (6), para toda $\pi'\in\Prob(\R^d)$:
+\[
+\ell_X(\pi')-\ell_X(\pi)\le\int D_{\pi,X}\,d\pi'-1\le0.
+\]
+
+\textbf{En el soporte.} De $D_{\pi,X}\le1$ y (5) sale $D_{\pi,X}=1$ $\pi$-c.s., y por continuidad en todo $\supp(\pi)$. Luego los puntos del soporte son máximos globales de una función suave.
+\end{proof}
+
+\begin{enunciado}{Proposición 2.9}{del documento principal}\Lean\
+Para toda $\pi\in\Prob(\R^d)$:
+\[
+0\le\ell_X(\pihat)-\ell_X(\pi)\le\log\Big(\sup_{y\in\R^d}D_{\pi,X}(y)\Big)\le\sup_{y\in\R^d}D_{\pi,X}(y)-1.
+\]
+\end{enunciado}
+\begin{proof}
+Por Jensen:
+\begin{align*}
+\ell_X(\pihat)-\ell_X(\pi)&=\frac1n\sum_{i=1}^n\log\frac{P_{\pihat}(x_i)}{P_\pi(x_i)}\\
+&\le\log\Big(\frac1n\sum_{i=1}^n\frac{P_{\pihat}(x_i)}{P_\pi(x_i)}\Big)\\
+&=\log\int D_{\pi,X}\,d\pihat\le\log\sup_{y\in\R^d}D_{\pi,X}(y).
+\end{align*}
+La última desigualdad del enunciado es $\log u\le u-1$.
+\end{proof}
+
+\section*{Sección 3: el algoritmo de Polyanskiy y Sellke}
+
+\begin{enunciado}{Lema 3.1}{del documento principal; \cite[Lema~2.6]{PS25}}
+Sean $y_1,\dots,y_k\in\R$ distintos, $d_1,\dots,d_k\ge1$ enteros y $q_1,\dots,q_k$ polinomios reales, no todos nulos, con $q_j$ de grado menor que $d_j$. Entonces $F(x)=\sum_{j=1}^kq_j(x)\,e^{y_jx}$ tiene a lo más $\sum_jd_j-1$ ceros reales contados con multiplicidad.
+\end{enunciado}
+\begin{proof}
+Por inducción en $N=\sum_jd_j$. Si $N=1$, $F=ce^{y_1x}$ con $c\ne0$. Sea $N\ge2$ y supongamos $q_1\ne0$. La función $G(x)=e^{-y_1x}F(x)$ tiene los mismos ceros que $F$ con las mismas multiplicidades, y
+\[
+G'(x)=q_1'(x)+\sum_{j=2}^k\big(q_j'(x)+(y_j-y_1)\,q_j(x)\big)\,e^{(y_j-y_1)x}.
+\]
+Para $j\ge2$ el coeficiente tiene el mismo grado que $q_j$ porque $y_j\ne y_1$, y $q_1'$ tiene grado menor que $d_1-1$. Si todos los coeficientes de $G'$ son nulos, entonces $q_j=0$ para $j\ge2$ y $q_1$ es una constante no nula, luego $F$ no tiene ceros. Si no, $G'$ es una función del mismo tipo con $N-1$ en lugar de $N$ y tiene a lo más $N-2$ ceros. Por Rolle $G$ tiene a lo más $N-1$.
+\end{proof}
+
+\begin{enunciado}{Teorema 3.3}{del documento principal; \cite[Teo.~1.2]{PS25}}
+Sean $x_1,\dots,x_n$ i.i.d.\ de una distribución absolutamente continua en $\R$ y $k$ con $n>(2k+2)^2$. Entonces la ley de $\pihat$ restringida a $\Pi_k$ es absolutamente continua (I). Condicional en $|\supp(\pihat)|=k$, casi seguramente:
+\begin{itemize}
+\item[(II)] $\supp(\pihat)=\argmax_{y\in\R}D_{\pihat,X}(y)$;
+\item[(III)] $D''_{\pihat,X}(y)<0$ para todo $y\in\supp(\pihat)$.
+\end{itemize}
+\end{enunciado}
+\begin{proof}[Esquema de la prueba]
+Seguimos~\cite[§2]{PS25}, sin los detalles. Fijamos $\pi_0=\sum_jp_j\delta_{y_j}\in\Pi_k$ y sea
+\[
+V_{\pi_0}(X)=\big(D_{\pi_0,X}(y_1),\dots,D_{\pi_0,X}(y_k),\,D'_{\pi_0,X}(y_1),\dots,D'_{\pi_0,X}(y_k)\big)\in\R^{2k}.
+\]
+Sea $e=(1,\dots,1,0,\dots,0)$. Si $\pihat$ está a distancia $\delta$ de $\pi_0$ en $\Pi_k$, entonces $V_{\pi_0}(X)$ está a distancia $e^{O(L^2)}\delta$ de $e$~\cite[Prop.~2.1]{PS25}. Por (5), $V_{\pi_0}(X)$ vive en un subespacio afín de dimensión $2k-1$, y es un promedio $\frac1n\sum_i\gamma_{\pi_0}(x_i)$ de puntos i.i.d.\ sobre una curva. Esa curva es no degenerada por el Lema~3.1 con $d_j=2$, y para curvas no degeneradas una estimación de Fourier da que el promedio de $n$ puntos tiene densidad acotada cuando $n\ge4k^2$~\cite[Lema~2.8]{PS25}. Luego $P(\pihat\in B_\delta(\pi_0))\le C\delta^{2k-1}$, que es (I). Para (II) se añaden a $V_{\pi_0}$ las coordenadas $D_{\pi_0,X}(y_*)$ y $D'_{\pi_0,X}(y_*)$ de un punto $y_*$ fuera del soporte. La probabilidad baja a $C\delta^{2k+1}$, hay $(C/\delta)^{2k}$ pares $(\pi_0,y_*)$ en una red, y la unión tiene probabilidad $O(\delta)$. Aquí se usa $n>(2k+2)^2$. Para (III) se añade $D''_{\pi_0,X}(y_j)$: la probabilidad es $C\delta^{2k}$ contra $(C/\delta)^{2k-1}$ puntos de la red.
+\end{proof}
+
+\begin{enunciado}{Lema 3.7}{del documento principal; \cite[Lema~4]{PW20}}
+Sea $f$ holomorfa y no nula en $|z|<r_1$, $M_f(\rho)=\sup_{|z|<\rho}|f(z)|$ y $N$ el número de ceros de $f$ en $|z|\le r$. Para $r<r_2<r_1$:
+\[
+N\le\log\frac{M_f(r_1)}{M_f(r_2)}\Big/\log\frac{r_1^2+r_2r}{r_1(r_2+r)}.
+\]
+\end{enunciado}
+\begin{proof}
+Reescalando, $r_1=1$, y suponemos $M_f(1)<\infty$. Sean $a_1,\dots,a_N$ los ceros en $|z|\le r$ y $B_a(z)=(a-z)/(1-\bar az)$. La función $g=f/\prod_iB_{a_i}$ es holomorfa en $|z|<1$, y como $|B_a(z)|\to1$ cuando $|z|\to1$, el principio del máximo da $|g|\le M_f(1)$. Para $|z|\le r_2$ y $|a|\le r$ tenemos $|B_a(z)|\le(|a|+r_2)/(1+|a|r_2)\le(r+r_2)/(1+rr_2)$. Luego
+\[
+M_f(r_2)\le M_f(1)\Big(\frac{r+r_2}{1+rr_2}\Big)^N.
+\]
+\end{proof}
+
+\begin{enunciado}{Proposición 3.8}{del documento principal; \cite[Prop.~1.8]{PS25}}
+Sea $X\in[-L,L]^n$, $Z_\varepsilon$ tal que todo punto de $[-L,L]$ está a distancia a lo más $\varepsilon$ de $Z_\varepsilon$, y $\pihat_\varepsilon$ un maximizador de $\ell_X$ sobre $\Prob(Z_\varepsilon)$. Entonces $\ell_X(\pihat)-\ell_X(\pihat_\varepsilon)\le e^{2L^2}\varepsilon$ y $W_1(\pihat_\varepsilon,\pihat)\to0$ cuando $\varepsilon\to0$.
+\end{enunciado}
+\begin{proof}
+Sean $\pi,\pi'\in\Prob([-L,L])$ y $|x|\le L$. La función $\varphi_1(x-\cdot)$ es Lipschitz con constante $\sup_u|u\varphi_1(u)|=(2\pi e)^{-1/2}$, luego $|P_\pi(x)-P_{\pi'}(x)|\le(2\pi e)^{-1/2}\,W_1(\pi,\pi')$. Además $P_\pi(x)\ge\varphi_1(2L)=(2\pi)^{-1/2}e^{-2L^2}$. Así
+\[
+|\ell_X(\pi)-\ell_X(\pi')|\le e^{2L^2}\,W_1(\pi,\pi').
+\]
+Moviendo cada átomo de $\pihat$ al punto más cercano de $Z_\varepsilon$ sale $\pi'\in\Prob(Z_\varepsilon)$ con $W_1(\pi',\pihat)\le\varepsilon$, lo que da la primera afirmación. $\Prob([-L,L])$ es compacto con $W_1$, y todo punto límite $\pi^*$ de $\pihat_\varepsilon$ cumple $\ell_X(\pi^*)\ge\ell_X(\pihat)$, luego $\pi^*=\pihat$ por la Proposición~3.2.
+\end{proof}
+
+\begin{enunciado}{Proposición 3.9}{del documento principal}\Lean\
+Sea $\kappa=\max_{i\le n}\big(\max_jA_{ij}/\min_jA_{ij}-1\big)$. Con $\gamma_t=2/(t+2)$, el Algoritmo~1 cumple
+\[
+\ell_X(\pihat_\varepsilon)-\ell_X(\pi^{(t)})\le\frac{2\kappa^2}{t+2}\quad\text{para todo }t\ge1,
+\]
+donde $\pihat_\varepsilon$ maximiza $\ell_X$ sobre $\Prob(Z_\varepsilon)$. Para $X\in[-L,L]^n$ tenemos $\kappa\le e^{2L^2}$.
+\end{enunciado}
+\begin{proof}
+Por~\cite[Teo.~1]{Jag13} basta acotar por $\kappa^2$ la constante de curvatura de $F(w)=f(Aw)$ en $\Delta_m$, que es a lo más el supremo de $v^\top\nabla^2F(\xi)\,v$ sobre $\xi\in\Delta_m$ y $v=w'-w$ con $w,w'\in\Delta_m$. Sea $a_i^\top$ la fila $i$ de $A$. Entonces
+\[
+v^\top\nabla^2F(\xi)\,v=\frac1n\sum_{i=1}^n\frac{(a_i^\top v)^2}{(a_i^\top\xi)^2},
+\]
+con $|a_i^\top v|=|a_i^\top w'-a_i^\top w|\le\max_jA_{ij}-\min_jA_{ij}$ y $a_i^\top\xi\ge\min_jA_{ij}$. Si $x_i,y_j,y_{j'}\in[-L,L]$, entonces $A_{ij}/A_{ij'}\le e^{(2L)^2/2}$.
+\end{proof}
+
+\section*{Sección 4: autoconcordancia}
+
+\begin{enunciado}{Proposición 4.1}{del documento principal}\Lean\
+Sea $a_i^\top$ la fila $i$ de $A$. Entonces $F(w)=-n\,\ell_X(w)=-\sum_{i=1}^n\log(a_i^\top w)$ es autoconcordante en $\{w:Aw>0\}$.
+\end{enunciado}
+\begin{proof}
+Sean $w$ con $Aw>0$, $v\in\R^m$ y $g(t)=F(w+tv)$. Con $c_i=a_i^\top v/a_i^\top(w+tv)$:
+\[
+g''(t)=\sum_{i=1}^nc_i^2,\qquad g'''(t)=-2\sum_{i=1}^nc_i^3.
+\]
+Luego $|g'''(t)|\le2\max_i|c_i|\sum_ic_i^2\le2\,g''(t)^{3/2}$.
+\end{proof}
+
+\begin{enunciado}{Proposición 4.2}{del documento principal}\Lean\
+Sea $d=1$, $y_1<\dots<y_k$ y supongamos que hay al menos $k$ datos distintos. Entonces la matriz $A_S=(\varphi_1(x_i-y_j))_{i\le n,\,j\le k}$ tiene rango $k$, y $A_S^\top\operatorname{diag}((A_Sw)_i^{-2})A_S\succ0$ para todo $w$ con $A_Sw>0$.
+\end{enunciado}
+\begin{proof}
+Como $\varphi_1(x-y)=(2\pi)^{-1/2}e^{-x^2/2}e^{-y^2/2}e^{xy}$, basta ver que si $h(x)=\sum_{j=1}^kc_je^{y_jx}$ se anula en $k$ puntos distintos entonces $c=0$. Por inducción en $k$. Para $k=1$ es claro. Si $h$ tiene $k$ ceros, $e^{-y_1x}h(x)$ también, y por Rolle su derivada
+\[
+\sum_{j=2}^kc_j(y_j-y_1)\,e^{(y_j-y_1)x}
+\]
+tiene $k-1$ ceros. Por hipótesis de inducción $c_j(y_j-y_1)=0$ para $j\ge2$, luego $c_j=0$ para $j\ge2$ y entonces $c_1=0$.
+\end{proof}
+
+\section*{Sección 7: dimensión alta}
+
+\begin{enunciado}{Proposición 7.1}{del documento principal; \cite[Prop.~4.2]{PS25}}
+Sea $d\ge2$. Para $R$ grande existen $X_n\in(\R^d)^n$ con $\norm{x_i}_2\le R$ tales que $|\supp(\pihat^{(n)})|\to\infty$ para cualquier elección de un NPMLE $\pihat^{(n)}$ de $X_n$.
+\end{enunciado}
+\begin{proof}
+Para $\mu\in\Prob(\R^d)$ sea $\ell_\mu(\pi)=\int\log P_\pi\,d\mu$, y sea $\mu$ la medida uniforme en la esfera de radio $R$. Por~\cite[Lema~4.1]{PS25}, que no probamos, para $R$ grande el único maximizador de $\ell_\mu$ es la medida uniforme $\sigma_r$ en una esfera de radio $r$ con $0<r<R$. Sea $B$ la bola cerrada de radio $R$ y $X_n\in B^n$ con $\mu_n=\frac1n\sum_i\delta_{x_i}\to\mu$ débilmente. Por la Proposición~2.3, $\pihat^{(n)}\in\Prob(B)$. La función $(x,\pi)\mapsto\log P_\pi(x)$ es continua en el compacto $B\times\Prob(B)$, luego $\ell_{\mu_n}(\pi_n)\to\ell_\mu(\pi)$ si $\pi_n\to\pi$. Si $\pi^*$ es un punto límite de $\pihat^{(n)}$, para toda $\pi\in\Prob(B)$:
+\[
+\ell_\mu(\pi^*)=\lim\ell_{\mu_n}(\pihat^{(n)})\ge\lim\ell_{\mu_n}(\pi)=\ell_\mu(\pi),
+\]
+con los límites sobre la subsucesión. Así $\pi^*=\sigma_r$ y $\pihat^{(n)}\to\sigma_r$. Si $|\supp(\pihat^{(n)})|\le m$ en una subsucesión, el límite tendría a lo más $m$ átomos, pero $\sigma_r$ tiene soporte infinito porque $r>0$ y $d\ge2$.
+\end{proof}
+
+\begin{thebibliography}{99}
+
+\bibitem{PS25} Y.~Polyanskiy, M.~Sellke. Nonparametric MLE for Gaussian location mixtures: certified computation and generic behavior. arXiv:2503.20193, 2025.
+
+\bibitem{PW20} Y.~Polyanskiy, Y.~Wu. Self-regularizing property of nonparametric maximum likelihood estimator in mixture models. arXiv:2008.08244, 2020.
+
+\bibitem{Lin83} B.~G.~Lindsay. The geometry of mixture likelihoods: a general theory. \emph{Ann. Stat.}, 86--94, 1983.
+
+\bibitem{Jag13} M.~Jaggi. Revisiting Frank--Wolfe: projection-free sparse convex optimization. \emph{ICML}, 427--435, 2013.
+
+\end{thebibliography}
+
+\end{document}

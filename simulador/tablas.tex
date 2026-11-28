@@ -1,0 +1,374 @@
+\begin{table}[htp]
+\centering
+\footnotesize
+\begin{adjustbox}{max width=\linewidth,max totalheight=.66\textheight}
+\begin{tabular}{@{}llrrrrrrrrl@{}}
+\toprule
+Datos & Método & Iter. & Tiempo (s) & $\ell_X$ & Brecha dual & Brecha $C$ & Brecha fina & Átomos & $W_1$ & Estado \\
+\midrule
+separados & Frank--Wolfe & 533 & $0.014$ & $-2.393620$ & $7.2\cdot10^{-5}$ & $7.2\cdot10^{-5}$ & $1.0\cdot10^{-4}$ & 6 & $0.436$ & conv. \\
+separados & PDHG & 19086 & $0.68$ & $-2.393635$ & $9.7\cdot10^{-5}$ & $1.0\cdot10^{-4}$ & $1.0\cdot10^{-4}$ & 8 & $0.434$ & conv. \\
+separados & PDHG con reinicios & 9499 & $0.37$ & $-2.393636$ & $9.5\cdot10^{-5}$ & $1.4\cdot10^{-4}$ & $1.5\cdot10^{-4}$ & 8 & $0.433$ & conv. \\
+separados & EM pesos & 4601 & $0.094$ & $-2.393689$ & $1.0\cdot10^{-4}$ & $1.0\cdot10^{-4}$ & $1.0\cdot10^{-4}$ & 14 & $0.431$ & conv. \\
+separados & Newton (FW+fusión) & 3 & $7.6\cdot10^{-4}$ & $-2.393590$ & --- & $-1.1\cdot10^{-6}$ & $8.9\cdot10^{-16}$ & 3 & $0.438$ & conv. \\
+separados & EM $k$ fijo & 15 & $4.9\cdot10^{-4}$ & $-2.393590$ & --- & $6.5\cdot10^{-5}$ & $6.6\cdot10^{-5}$ & 3 & $0.438$ & conv. \\
+cercanos & Frank--Wolfe & 1235 & $0.034$ & $-1.728729$ & $9.7\cdot10^{-5}$ & $9.7\cdot10^{-5}$ & $9.7\cdot10^{-5}$ & 22 & $0.139$ & conv. \\
+cercanos & PDHG & 2831 & $0.12$ & $-1.728750$ & $1.0\cdot10^{-4}$ & $3.0\cdot10^{-4}$ & $3.0\cdot10^{-4}$ & 37 & $0.179$ & conv. \\
+cercanos & PDHG con reinicios & 8835 & $0.36$ & $-1.728758$ & $9.8\cdot10^{-5}$ & $1.1\cdot10^{-4}$ & $1.1\cdot10^{-4}$ & 41 & $0.191$ & conv. \\
+cercanos & EM pesos & 3510 & $0.075$ & $-1.728767$ & $1.0\cdot10^{-4}$ & $1.0\cdot10^{-4}$ & $1.0\cdot10^{-4}$ & 58 & $0.187$ & conv. \\
+cercanos & Newton (FW+fusión) & 12 & $1.9\cdot10^{-3}$ & $-1.728719$ & --- & $-1.2\cdot10^{-8}$ & $8.9\cdot10^{-16}$ & 3 & $0.112$ & conv. \\
+cercanos & EM $k$ fijo & 20000 & $0.63$ & $-1.728732$ & --- & $3.6\cdot10^{-4}$ & $3.6\cdot10^{-4}$ & 3 & $0.12$ & tope de iter. \\
+continua & Frank--Wolfe & 2610 & $0.064$ & $-2.082648$ & $8.2\cdot10^{-5}$ & $8.2\cdot10^{-5}$ & $8.7\cdot10^{-5}$ & 17 & $0.509$ & conv. \\
+continua & PDHG & 5681 & $0.23$ & $-2.082713$ & $9.9\cdot10^{-5}$ & $4.2\cdot10^{-3}$ & $4.2\cdot10^{-3}$ & 29 & $0.454$ & conv. \\
+continua & PDHG con reinicios & 5115 & $0.22$ & $-2.082713$ & $1.0\cdot10^{-4}$ & $4.9\cdot10^{-4}$ & $4.9\cdot10^{-4}$ & 29 & $0.454$ & conv. \\
+continua & EM pesos & 5523 & $0.12$ & $-2.082718$ & $1.0\cdot10^{-4}$ & $1.0\cdot10^{-4}$ & $1.1\cdot10^{-4}$ & 40 & $0.455$ & conv. \\
+continua & Newton (FW+fusión) & 3 & $6.7\cdot10^{-4}$ & $-2.082636$ & --- & $-4.8\cdot10^{-8}$ & $0$ & 4 & $0.53$ & conv. \\
+continua & EM $k$ fijo & 347 & $0.012$ & $-2.082641$ & --- & $9.6\cdot10^{-5}$ & $1.0\cdot10^{-4}$ & 4 & $0.528$ & conv. \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Resultados en $d=1$ (grilla de 200 puntos, $n=500$, 2001 puntos en la grilla fina, semilla 0). Tope de 20000 iteraciones. Parada: brecha de dualidad exacta (Proposición~\ref{prop:brecha}) $\le0.0001$ para los métodos de pesos (con el $\nu$ de PDHG, y con $\nu_i=1/(n(Aw)_i)$, o sea $\log\max_jD_{\pi,X}(y_j)$, para Frank--Wolfe y EM), brecha en $C$ $\le0.0001$ para EM con $k$ fijo. Brecha en $C$: $\max_jD_{\pi,X}(y_j)-1$ sobre los átomos candidatos. Brecha fina: máximo de $D_{\pi,X}-1$ sobre la grilla fina, refinado por ascenso local; es una cota inferior de $\sup D_{\pi,X}-1$, no un certificado riguroso (si es $>0$, $\pi$ no es el NPMLE). El ascenso es el paso de punto fijo $y\leftarrow\sum_iw_i(y)x_i/\sum_iw_i(y)$, $w_i(y)=\varphi_d(x_i-y)/P_\pi(x_i)$, que no decrece $D_{\pi,X}$, desde los 20 mejores puntos de la grilla fina y los átomos con peso $>0.001$, a lo más 200 pasos. Átomos: pesos $>0.001$. Newton (pasos puros en $(s,y)$ sobre $\tilde\ell$, a lo más 50) parte de Frank--Wolfe más fusión y su tiempo no incluye esa fase; para cuando $\lVert\nabla\tilde\ell\rVert<10^{-14}$ o el paso $\eta<10^{-13}$, con hessiano singular o con iterados no finitos, y cuenta como convergido si el último paso es $\eta<10^{-8}$; su tiempo incluye el cálculo de los valores propios del hessiano para el test de Kantorovich en cada iteración. EM con $k$ fijo usa el $k$ de la fusión y parte de $k$ datos al azar. Tiempo: solo los pasos, sin las métricas. Última columna numérica: $W_1$ exacta a $\pi_0$ (discretizada con 4000 puntos en la familia continua).}\label{tab:res-d1}
+\end{table}
+
+\begin{table}[htp]
+\centering
+\footnotesize
+\begin{adjustbox}{max width=\linewidth,max totalheight=.66\textheight}
+\begin{tabular}{@{}llrrrrrrrrl@{}}
+\toprule
+Datos & Método & Iter. & Tiempo (s) & $\ell_X$ & Brecha dual & Brecha $C$ & Brecha fina & Átomos & SW$_1$ & Estado \\
+\midrule
+separados & Frank--Wolfe & 11420 & $0.58$ & $-3.860355$ & $9.9\cdot10^{-5}$ & $1.0\cdot10^{-4}$ & $0.017$ & 14 & $0.446$ & conv. \\
+separados & PDHG & 20000 & $1.4$ & $-3.864451$ & $5.0\cdot10^{-3}$ & $9.1$ & $9.4$ & 12 & $0.442$ & tope de iter. \\
+separados & PDHG con reinicios & 9699 & $0.72$ & $-3.860354$ & $1.0\cdot10^{-4}$ & $3.4\cdot10^{-4}$ & $0.024$ & 14 & $0.446$ & conv. \\
+separados & EM pesos & 2127 & $0.096$ & $-3.860361$ & $1.0\cdot10^{-4}$ & $1.0\cdot10^{-4}$ & $0.024$ & 16 & $0.446$ & conv. \\
+separados & Newton (FW+fusión) & 1 & $5.2\cdot10^{-4}$ & $-7.521075$ & --- & $69$ & $71$ & 4 & $5.79$ & diverge \\
+separados & EM $k$ fijo & 20000 & $1.9$ & $-3.855362$ & --- & $0.6$ & $0.66$ & 8 & $0.316$ & tope de iter. \\
+cercanos & Frank--Wolfe & 2343 & $0.12$ & $-3.098535$ & $1.0\cdot10^{-4}$ & $1.0\cdot10^{-4}$ & $1.7\cdot10^{-3}$ & 7 & $0.2$ & conv. \\
+cercanos & PDHG & 20000 & $1.5$ & $-3.102310$ & $5.8\cdot10^{-3}$ & $8.3$ & $8.4$ & 5 & $0.193$ & tope de iter. \\
+cercanos & PDHG con reinicios & 19720 & $2.2$ & $-3.098531$ & $1.0\cdot10^{-4}$ & $1.0\cdot10^{-4}$ & $0.01$ & 7 & $0.2$ & conv. \\
+cercanos & EM pesos & 2224 & $0.11$ & $-3.098552$ & $1.0\cdot10^{-4}$ & $1.0\cdot10^{-4}$ & $0.01$ & 12 & $0.199$ & conv. \\
+cercanos & Newton (FW+fusión) & 4 & $1.3\cdot10^{-3}$ & $-3.097397$ & --- & $-6.6\cdot10^{-4}$ & $1.3\cdot10^{-15}$ & 4 & $0.151$ & conv. \\
+cercanos & EM $k$ fijo & 20000 & $1.2$ & $-3.101407$ & --- & $7.9$ & $7.9$ & 4 & $0.185$ & tope de iter. \\
+continua & Frank--Wolfe & 17869 & $0.99$ & $-4.113797$ & $1.0\cdot10^{-4}$ & $1.0\cdot10^{-4}$ & $2.5\cdot10^{-3}$ & 29 & $0.281$ & conv. \\
+continua & PDHG & 20000 & $1.6$ & $-4.114407$ & $9.6\cdot10^{-4}$ & $0.62$ & $0.64$ & 25 & $0.282$ & tope de iter. \\
+continua & PDHG con reinicios & 12794 & $1$ & $-4.113798$ & $1.0\cdot10^{-4}$ & $9.6\cdot10^{-5}$ & $2.4\cdot10^{-3}$ & 29 & $0.281$ & conv. \\
+continua & EM pesos & 4727 & $0.26$ & $-4.113808$ & $1.0\cdot10^{-4}$ & $1.0\cdot10^{-4}$ & $2.9\cdot10^{-3}$ & 34 & $0.279$ & conv. \\
+continua & Newton (FW+fusión) & 5 & $8.4\cdot10^{-3}$ & $-4.113293$ & --- & $0.012$ & $0.013$ & 11 & $0.328$ & conv. \\
+continua & EM $k$ fijo & 20000 & $2.4$ & $-4.113945$ & --- & $0.57$ & $0.6$ & 11 & $0.328$ & tope de iter. \\
+esfera & Frank--Wolfe & 20000 & $0.97$ & $-4.578978$ & $3.7\cdot10^{-4}$ & $3.7\cdot10^{-4}$ & $8.7\cdot10^{-3}$ & 33 & $0.243$ & tope de iter. \\
+esfera & PDHG & 12313 & $0.91$ & $-4.579043$ & $1.0\cdot10^{-4}$ & $0.072$ & $0.077$ & 33 & $0.243$ & conv. \\
+esfera & PDHG con reinicios & 6027 & $0.5$ & $-4.578978$ & $1.0\cdot10^{-4}$ & $1.0\cdot10^{-4}$ & $9.1\cdot10^{-3}$ & 33 & $0.243$ & conv. \\
+esfera & EM pesos & 2776 & $0.13$ & $-4.578984$ & $1.0\cdot10^{-4}$ & $1.0\cdot10^{-4}$ & $9.1\cdot10^{-3}$ & 35 & $0.243$ & conv. \\
+esfera & Newton (FW+fusión) & 3 & $2.2\cdot10^{-3}$ & $-4.619269$ & --- & $0.19$ & $0.19$ & 14 & $3100$ & hessiano singular \\
+esfera & EM $k$ fijo & 20000 & $2.9$ & $-4.578073$ & --- & $0.15$ & $0.15$ & 14 & $0.317$ & tope de iter. \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Resultados en $d=2$ (grilla de $25^2$ puntos, $n=400$, $101^2$ en la grilla fina, semilla 0). Tope de 20000 iteraciones. Parada: brecha de dualidad exacta (Proposición~\ref{prop:brecha}) $\le0.0001$ para los métodos de pesos (con el $\nu$ de PDHG, y con $\nu_i=1/(n(Aw)_i)$, o sea $\log\max_jD_{\pi,X}(y_j)$, para Frank--Wolfe y EM), brecha en $C$ $\le0.0001$ para EM con $k$ fijo. Brecha en $C$: $\max_jD_{\pi,X}(y_j)-1$ sobre los átomos candidatos. Brecha fina: máximo de $D_{\pi,X}-1$ sobre la grilla fina, refinado por ascenso local; es una cota inferior de $\sup D_{\pi,X}-1$, no un certificado riguroso (si es $>0$, $\pi$ no es el NPMLE). El ascenso es el paso de punto fijo $y\leftarrow\sum_iw_i(y)x_i/\sum_iw_i(y)$, $w_i(y)=\varphi_d(x_i-y)/P_\pi(x_i)$, que no decrece $D_{\pi,X}$, desde los 20 mejores puntos de la grilla fina y los átomos con peso $>0.001$, a lo más 200 pasos. Átomos: pesos $>0.001$. Newton (pasos puros en $(s,y)$ sobre $\tilde\ell$, a lo más 50) parte de Frank--Wolfe más fusión y su tiempo no incluye esa fase; para cuando $\lVert\nabla\tilde\ell\rVert<10^{-14}$ o el paso $\eta<10^{-13}$, con hessiano singular o con iterados no finitos, y cuenta como convergido si el último paso es $\eta<10^{-8}$; su tiempo incluye el cálculo de los valores propios del hessiano para el test de Kantorovich en cada iteración. EM con $k$ fijo usa el $k$ de la fusión y parte de $k$ datos al azar. Tiempo: solo los pasos, sin las métricas. Última columna numérica: estimación sliced-$W_1$ a $\pi_0$ (200 direcciones; $\pi_0$ continua aproximada por 4000 muestras).}\label{tab:res-d2}
+\end{table}
+
+\begin{table}[htp]
+\centering
+\footnotesize
+\begin{adjustbox}{max width=\linewidth,max totalheight=.66\textheight}
+\begin{tabular}{@{}llrrrrrrrrl@{}}
+\toprule
+Datos & Método & Iter. & Tiempo (s) & $\ell_X$ & Brecha dual & Brecha $C$ & Brecha fina & Átomos & SW$_1$ & Estado \\
+\midrule
+separados & Frank--Wolfe & 20000 & $1.2$ & $-5.550252$ & $4.7\cdot10^{-4}$ & $4.7\cdot10^{-4}$ & $0.17$ & 29 & $0.48$ & tope de iter. \\
+separados & PDHG & 20000 & $1.8$ & $-5.560902$ & $0.012$ & $13$ & $14$ & 25 & $0.481$ & tope de iter. \\
+separados & PDHG con reinicios & 2379 & $0.25$ & $-5.550250$ & $1.0\cdot10^{-4}$ & $2.6\cdot10^{-4}$ & $0.17$ & 27 & $0.48$ & conv. \\
+separados & EM pesos & 635 & $0.037$ & $-5.550251$ & $1.0\cdot10^{-4}$ & $1.0\cdot10^{-4}$ & $0.17$ & 28 & $0.48$ & conv. \\
+separados & Newton (FW+fusión) & 5 & $2.1\cdot10^{-3}$ & $-5.480819$ & --- & $0.95$ & $1.2$ & 8 & $0.293$ & conv. \\
+separados & EM $k$ fijo & 20000 & $1.5$ & $-5.506009$ & --- & $32$ & $34$ & 8 & $0.292$ & tope de iter. \\
+cercanos & Frank--Wolfe & 8521 & $0.6$ & $-4.472122$ & $9.1\cdot10^{-5}$ & $9.1\cdot10^{-5}$ & $0.14$ & 15 & $0.3$ & conv. \\
+cercanos & PDHG & 20000 & $1.9$ & $-4.481394$ & $0.014$ & $8.9$ & $9.2$ & 10 & $0.281$ & tope de iter. \\
+cercanos & PDHG con reinicios & 14078 & $1.5$ & $-4.472122$ & $1.0\cdot10^{-4}$ & $1.0\cdot10^{-4}$ & $0.15$ & 15 & $0.299$ & conv. \\
+cercanos & EM pesos & 8310 & $0.59$ & $-4.472121$ & $1.0\cdot10^{-4}$ & $1.0\cdot10^{-4}$ & $0.15$ & 15 & $0.3$ & conv. \\
+cercanos & Newton (FW+fusión) & 29 & $8.9\cdot10^{-3}$ & $-4.606694$ & --- & $1300$ & $1400$ & 1 & $0.504$ & un peso tiende a 0 \\
+cercanos & EM $k$ fijo & 20000 & $1.2$ & $-4.465151$ & --- & $4.2$ & $5$ & 5 & $0.203$ & tope de iter. \\
+continua & Frank--Wolfe & 20000 & $1.2$ & $-6.107827$ & $9.4\cdot10^{-4}$ & $9.4\cdot10^{-4}$ & $0.24$ & 62 & $0.228$ & tope de iter. \\
+continua & PDHG & 20000 & $1.8$ & $-6.139080$ & $0.033$ & $30$ & $34$ & 54 & $0.226$ & tope de iter. \\
+continua & PDHG con reinicios & 2494 & $0.26$ & $-6.107822$ & $9.9\cdot10^{-5}$ & $1.6\cdot10^{-3}$ & $0.24$ & 63 & $0.228$ & conv. \\
+continua & EM pesos & 1357 & $0.086$ & $-6.107823$ & $1.0\cdot10^{-4}$ & $1.0\cdot10^{-4}$ & $0.25$ & 64 & $0.228$ & conv. \\
+continua & Newton (FW+fusión) & 6 & $3.5\cdot10^{-3}$ & $-17.506345$ & --- & $4.8\cdot10^{9}$ & $4.9\cdot10^{9}$ & 1 & $5.16$ & diverge \\
+continua & EM $k$ fijo & 20000 & $1.7$ & $-6.282027$ & --- & $160$ & $160$ & 9 & $0.374$ & tope de iter. \\
+esfera & Frank--Wolfe & 20000 & $1.3$ & $-6.635216$ & $1.1\cdot10^{-3}$ & $1.1\cdot10^{-3}$ & $0.4$ & 80 & $0.313$ & tope de iter. \\
+esfera & PDHG & 20000 & $1.9$ & $-6.635531$ & $4.4\cdot10^{-4}$ & $0.55$ & $1.1$ & 79 & $0.317$ & tope de iter. \\
+esfera & PDHG con reinicios & 1452 & $0.15$ & $-6.635212$ & $1.0\cdot10^{-4}$ & $9.9\cdot10^{-5}$ & $0.4$ & 80 & $0.313$ & conv. \\
+esfera & EM pesos & 1410 & $0.087$ & $-6.635213$ & $1.0\cdot10^{-4}$ & $1.0\cdot10^{-4}$ & $0.4$ & 80 & $0.313$ & conv. \\
+esfera & Newton (FW+fusión) & 34 & $7.9\cdot10^{-3}$ & $-12.144758$ & --- & $6.9\cdot10^{7}$ & $8.4\cdot10^{7}$ & 1 & $2.01$ & un peso tiende a 0 \\
+esfera & EM $k$ fijo & 20000 & $0.96$ & $-8.160664$ & --- & $1.8\cdot10^{5}$ & $2.1\cdot10^{5}$ & 4 & $0.806$ & tope de iter. \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Resultados en $d=3$ (grilla de $10^3$ puntos, $n=300$, $21^3$ en la grilla fina, semilla 0). Tope de 20000 iteraciones. Parada: brecha de dualidad exacta (Proposición~\ref{prop:brecha}) $\le0.0001$ para los métodos de pesos (con el $\nu$ de PDHG, y con $\nu_i=1/(n(Aw)_i)$, o sea $\log\max_jD_{\pi,X}(y_j)$, para Frank--Wolfe y EM), brecha en $C$ $\le0.0001$ para EM con $k$ fijo. Brecha en $C$: $\max_jD_{\pi,X}(y_j)-1$ sobre los átomos candidatos. Brecha fina: máximo de $D_{\pi,X}-1$ sobre la grilla fina, refinado por ascenso local; es una cota inferior de $\sup D_{\pi,X}-1$, no un certificado riguroso (si es $>0$, $\pi$ no es el NPMLE). El ascenso es el paso de punto fijo $y\leftarrow\sum_iw_i(y)x_i/\sum_iw_i(y)$, $w_i(y)=\varphi_d(x_i-y)/P_\pi(x_i)$, que no decrece $D_{\pi,X}$, desde los 20 mejores puntos de la grilla fina y los átomos con peso $>0.001$, a lo más 200 pasos. Átomos: pesos $>0.001$. Newton (pasos puros en $(s,y)$ sobre $\tilde\ell$, a lo más 50) parte de Frank--Wolfe más fusión y su tiempo no incluye esa fase; para cuando $\lVert\nabla\tilde\ell\rVert<10^{-14}$ o el paso $\eta<10^{-13}$, con hessiano singular o con iterados no finitos, y cuenta como convergido si el último paso es $\eta<10^{-8}$; su tiempo incluye el cálculo de los valores propios del hessiano para el test de Kantorovich en cada iteración. EM con $k$ fijo usa el $k$ de la fusión y parte de $k$ datos al azar. Tiempo: solo los pasos, sin las métricas. Última columna numérica: estimación sliced-$W_1$ a $\pi_0$ (200 direcciones; $\pi_0$ continua aproximada por 4000 muestras).}\label{tab:res-d3}
+\end{table}
+
+\begin{table}[htp]
+\centering
+\footnotesize
+\begin{adjustbox}{max width=\linewidth,max totalheight=.66\textheight}
+\begin{tabular}{@{}lrrrrrrl@{}}
+\toprule
+Datos & $k$ & $h$ en $z_0$ & Iter. $h\le1/2$ & Iter. error $<10^{-8}$ & Iter. Newton & $|D^3\tilde\ell|$ medida$/M$ & Estado \\
+\midrule
+separados ($d=1$) & 3 & $57$ & 1 & 2 & 3 & $1.3\cdot10^{-4}$ & conv. \\
+cercanos ($d=1$) & 3 & $1.5\cdot10^{7}$ & 11 & 11 & 12 & $1.3\cdot10^{-3}$ & conv. \\
+continua ($d=1$) & 4 & $2.3\cdot10^{4}$ & 2 & 3 & 3 & $2.5\cdot10^{-4}$ & conv. \\
+separados ($d=2$) & 8 & $9.6\cdot10^{51}$ & no pasa & --- & 1 & $2.5\cdot10^{-46}$ & diverge \\
+cercanos ($d=2$) & 4 & $1.6\cdot10^{6}$ & 4 & 4 & 4 & $3.0\cdot10^{-4}$ & conv. \\
+continua ($d=2$) & 11 & $1.6\cdot10^{6}$ & 4 & 4 & 5 & $3.5\cdot10^{-5}$ & conv. \\
+esfera ($d=2$) & 14 & $6.1\cdot10^{7}$ & no pasa & --- & 2 & $1.7\cdot10^{-5}$ & hessiano singular \\
+separados ($d=3$) & 8 & $6.3\cdot10^{6}$ & 5 & 5 & 5 & $4.7\cdot10^{-5}$ & conv. \\
+cercanos ($d=3$) & 5 & $6.8\cdot10^{7}$ & no pasa & --- & 29 & $6.0\cdot10^{-5}$ & un peso tiende a 0 \\
+continua ($d=3$) & 9 & $8.1\cdot10^{15}$ & no pasa & --- & 6 & $2.4\cdot10^{-12}$ & diverge \\
+esfera ($d=3$) & 4 & $1.1\cdot10^{12}$ & no pasa & --- & 34 & $5.2\cdot10^{-9}$ & un peso tiende a 0 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Criterio de Kantorovich (Proposición~\ref{prop:kant}) en la iteración de Newton sobre $\tilde\ell$ desde Frank--Wolfe más fusión ($z_0$). Iter. $h\le1/2$: primera iteración en que pasa el test. Iter. error $<10^{-8}$: primera iteración con $\lVert z_t-z_{\mathrm{final}}\rVert_2<10^{-8}$, solo si Newton convergió (último paso $\eta<10^{-8}$). Última columna numérica: máximo de $|D^3\tilde\ell(z_0)[v,v,v]|$ sobre 500 direcciones unitarias al azar y los vectores propios de $H$ (una cota inferior del supremo), dividido por la $M$ de $z_0$.}\label{tab:kant}
+\end{table}
+
+\begin{table}[htp]
+\centering
+\footnotesize
+\begin{adjustbox}{max width=\linewidth,max totalheight=.66\textheight}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Datos & Mezcla & $k$ & $p_j$ & $f''$ en $y_j$ & Fracción $f''<0$ & Ceros de $f''$ & $\min|f'''|$ en ceros \\
+\midrule
+separados ($d=1$) & Newton & 3 & $0.379$ & $0.333$ & $0.354$ & 3 & $0.074$ \\
+cercanos ($d=1$) & Newton & 3 & $0.457$ & $0.27$ & $0.542$ & 2 & $0.13$ \\
+continua ($d=1$) & Newton & 4 & $0.423$ & $0.166$ & $0.581$ & 2 & $0.2$ \\
+separados ($d=2$) & FW+fusión & 8 & $0.38$ & $0.357$ & $0.539$ & 4 & $4.4\cdot10^{-3}$ \\
+cercanos ($d=2$) & Newton & 4 & $0.567$ & $0.379$ & $0.517$ & 2 & $0.12$ \\
+continua ($d=2$) & Newton & 11 & $0.142$ & $0.0546$ & $0.362$ & 4 & $0.027$ \\
+esfera ($d=2$) & FW+fusión & 14 & $0.186$ & $0.116$ & $0.415$ & 4 & $0.022$ \\
+separados ($d=3$) & Newton & 8 & $0.313$ & $0.313$ & $0.262$ & 1 & $0.42$ \\
+cercanos ($d=3$) & FW+fusión & 5 & $0.98$ & $0.924$ & $0.352$ & 2 & $0.47$ \\
+continua ($d=3$) & FW+fusión & 9 & $0.966$ & $0.616$ & $0.192$ & 2 & $0.52$ \\
+esfera ($d=3$) & FW+fusión & 4 & $0.991$ & $0.671$ & $0.123$ & 3 & $0.17$ \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Autoconcordancia en las posiciones en la mezcla ajustada (Newton si convergió, si no Frank--Wolfe más fusión). $f=-\ell_X$ como función de la primera coordenada del átomo $j$ de mayor peso, con lo demás fijo. Fracción $f''<0$: proporción de 4001 puntos equiespaciados entre el mínimo y el máximo de la primera coordenada de los datos. Ceros de $f''$: cambios de signo en esos puntos, y el menor $|f'''|$ en ellos.}\label{tab:contra}
+\end{table}
+
+\begin{table}[htp]
+\centering
+\footnotesize
+\begin{adjustbox}{max width=\linewidth,max totalheight=.66\textheight}
+\begin{tabular}{@{}lllrrrrrrrrr@{}}
+\toprule
+Datos & $k$ & Método & Frac. mejor & $\ell$ peor & $\ell$ mejor & Mejor $-\ell_{\mathrm{NPMLE}}$ & Cert. & $W_1$/SW$_1$ & No conv. & Iter. & Tiempo (s) \\
+\midrule
+separados ($d=1$) & 2 & EM & $1$ & $-3.103851$ & $-3.103851$ & $-0.71$ & $26$ & $1.71$ & 0 & 94 & $3.6\cdot10^{-3}$ \\
+ & 2 & Newton & $0.85$ & $-6.622071$ & $-3.103851$ & $-0.71$ & $26$ & $1.71$ & 3 & 7 & $1.1\cdot10^{-3}$ \\
+ & 2 & PDHG+EM$^\dagger$ & $0$ & $-6.622071$ & $-3.103874$ & $-0.71$ & $25$ & $1.71$ & 15 & 1999 & $0.39$ \\
+ & 3$^*$ & EM & $1$ & $-2.393590$ & $-2.393590$ & $-1.6\cdot10^{-14}$ & $3.9\cdot10^{-8}$ & $0.438$ & 0 & 15 & $7.1\cdot10^{-4}$ \\
+ & 3$^*$ & Newton & $0.4$ & $-232.808947$ & $-2.393590$ & $0$ & $6.7\cdot10^{-16}$ & $0.438$ & 11 & 38.5 & $6.2\cdot10^{-3}$ \\
+ & 3$^*$ & PDHG+EM$^\dagger$ & $0.45$ & $-6.622071$ & $-2.393590$ & $0$ & $5.1\cdot10^{-14}$ & $0.438$ & 10 & 1615 & $0.33$ \\
+ & 4 & EM & $1$ & $-2.393590$ & $-2.393590$ & $-1.8\cdot10^{-12}$ & $4.0\cdot10^{-12}$ & $0.438$ & 0 & 86.5 & $3.8\cdot10^{-3}$ \\
+ & 4 & Newton & $0.45$ & $-6.622071$ & $-2.393590$ & $0$ & $6.7\cdot10^{-16}$ & $0.438$ & 20 & 99 & $0.018$ \\
+ & 4 & PDHG+EM$^\dagger$ & $0.65$ & $-6.622071$ & $-2.393590$ & $0$ & $1.0\cdot10^{-13}$ & $0.438$ & 5 & 1016 & $0.22$ \\
+ & 6 & EM & $1$ & $-2.393590$ & $-2.393590$ & $-2.7\cdot10^{-12}$ & $3.6\cdot10^{-12}$ & $0.438$ & 0 & 187.5 & $0.013$ \\
+ & 6 & Newton & $0$ & $-36.881683$ & $-2.393689$ & $-9.9\cdot10^{-5}$ & $7.9\cdot10^{-3}$ & $0.468$ & 20 & 84 & $0.022$ \\
+ & 6 & PDHG+EM$^\dagger$ & $0.8$ & $-6.622071$ & $-2.393590$ & $0$ & $1.2\cdot10^{-13}$ & $0.438$ & 5 & 1145.5 & $0.27$ \\
+cercanos ($d=1$) & 2 & EM & $1$ & $-1.728732$ & $-1.728732$ & $-1.3\cdot10^{-5}$ & $3.6\cdot10^{-4}$ & $0.12$ & 0 & 114.5 & $5.1\cdot10^{-3}$ \\
+ & 2 & Newton & $0.45$ & $-1.862096$ & $-1.728732$ & $-1.3\cdot10^{-5}$ & $3.6\cdot10^{-4}$ & $0.12$ & 11 & 39.5 & $5.5\cdot10^{-3}$ \\
+ & 2 & PDHG+EM$^\dagger$ & $0.65$ & $-1.862096$ & $-1.728732$ & $-1.3\cdot10^{-5}$ & $3.6\cdot10^{-4}$ & $0.12$ & 8 & 906.5 & $0.2$ \\
+ & 3$^*$ & EM & $0.1$ & $-1.728733$ & $-1.728719$ & $-3.7\cdot10^{-7}$ & $3.6\cdot10^{-6}$ & $0.119$ & 18 & 1999 & $0.085$ \\
+ & 3$^*$ & Newton & $0$ & $-94.238335$ & $-1.728732$ & $-1.3\cdot10^{-5}$ & $3.6\cdot10^{-4}$ & $0.12$ & 20 & 99 & $0.018$ \\
+ & 3$^*$ & PDHG+EM$^\dagger$ & $0.25$ & $-1.862096$ & $-1.728719$ & $-2.3\cdot10^{-7}$ & $9.4\cdot10^{-6}$ & $0.106$ & 16 & 1999 & $0.4$ \\
+ & 4 & EM & $0.15$ & $-1.728732$ & $-1.728719$ & $-2.4\cdot10^{-7}$ & $1.2\cdot10^{-5}$ & $0.109$ & 20 & 1999 & $0.086$ \\
+ & 4 & Newton & $0$ & $-1.862096$ & $-1.728732$ & $-1.3\cdot10^{-5}$ & $3.6\cdot10^{-4}$ & $0.12$ & 20 & 99 & $0.018$ \\
+ & 4 & PDHG+EM$^\dagger$ & $0.25$ & $-1.749182$ & $-1.728719$ & $-1.7\cdot10^{-8}$ & $2.4\cdot10^{-6}$ & $0.11$ & 17 & 1999 & $0.42$ \\
+ & 6 & EM & $0.6$ & $-1.728723$ & $-1.728719$ & $-2.4\cdot10^{-9}$ & $1.4\cdot10^{-6}$ & $0.112$ & 20 & 1999 & $0.093$ \\
+ & 6 & Newton & $0$ & $-373.808038$ & $-1.728732$ & $-1.3\cdot10^{-5}$ & $3.6\cdot10^{-4}$ & $0.12$ & 20 & 83 & $0.03$ \\
+ & 6 & PDHG+EM$^\dagger$ & $0.45$ & $-1.728732$ & $-1.728719$ & $-9.5\cdot10^{-9}$ & $2.1\cdot10^{-6}$ & $0.111$ & 18 & 1999 & $0.46$ \\
+continua ($d=1$) & 3 & EM & $1$ & $-2.084774$ & $-2.084774$ & $-2.1\cdot10^{-3}$ & $0.31$ & $0.541$ & 0 & 167 & $6.9\cdot10^{-3}$ \\
+ & 3 & Newton & $0.15$ & $-10.293815$ & $-2.084774$ & $-2.1\cdot10^{-3}$ & $0.31$ & $0.541$ & 17 & 99 & $0.015$ \\
+ & 3 & PDHG+EM$^\dagger$ & $0.4$ & $-2.879292$ & $-2.084774$ & $-2.1\cdot10^{-3}$ & $0.31$ & $0.541$ & 20 & 1999 & $0.42$ \\
+ & 4$^*$ & EM & $0.3$ & $-2.084774$ & $-2.082636$ & $-1.6\cdot10^{-11}$ & $3.2\cdot10^{-7}$ & $0.53$ & 9 & 1888 & $0.083$ \\
+ & 4$^*$ & Newton & $0$ & $-179.537027$ & $-2.084774$ & $-2.1\cdot10^{-3}$ & $0.31$ & $0.541$ & 20 & 99 & $0.018$ \\
+ & 4$^*$ & PDHG+EM$^\dagger$ & $0.15$ & $-2.879292$ & $-2.082636$ & $0$ & $1.6\cdot10^{-13}$ & $0.53$ & 17 & 1999 & $0.53$ \\
+ & 5 & EM & $0.8$ & $-2.084774$ & $-2.082636$ & $-1.7\cdot10^{-11}$ & $3.2\cdot10^{-7}$ & $0.53$ & 4 & 684 & $0.042$ \\
+ & 5 & Newton & $0$ & $-179.147732$ & $-2.084774$ & $-2.1\cdot10^{-3}$ & $0.31$ & $0.541$ & 20 & 99 & $0.024$ \\
+ & 5 & PDHG+EM$^\dagger$ & $0.5$ & $-2.879292$ & $-2.082636$ & $0$ & $3.8\cdot10^{-12}$ & $0.53$ & 16 & 1999 & $0.56$ \\
+ & 8 & EM & $0.9$ & $-2.084774$ & $-2.082636$ & $-1.8\cdot10^{-11}$ & $3.2\cdot10^{-7}$ & $0.53$ & 2 & 733 & $0.042$ \\
+ & 8 & Newton & $0$ & $-73.804445$ & $-2.139971$ & $-0.057$ & $1.9$ & $0.763$ & 20 & 58 & $0.028$ \\
+ & 8 & PDHG+EM$^\dagger$ & $0.55$ & $-2.101941$ & $-2.082636$ & $4.4\cdot10^{-16}$ & $9.1\cdot10^{-11}$ & $0.53$ & 20 & 1999 & $0.48$ \\
+separados ($d=2$) & 7 & EM & $0.1$ & $-3.863906$ & $-3.855354$ & $5.0\cdot10^{-3}$ & $0.6$ & $0.324$ & 10 & 1904 & $0.17$ \\
+ & 7 & Newton & $0$ & $-34.678454$ & $-3.859991$ & $3.6\cdot10^{-4}$ & $12$ & $0.315$ & 20 & 74 & $0.028$ \\
+ & 7 & PDHG+EM$^\dagger$ & $0$ & $-10.817618$ & $-3.862022$ & $-1.7\cdot10^{-3}$ & $12$ & $0.316$ & 15 & 1999 & $0.53$ \\
+ & 8$^*$ & EM & $0.05$ & $-3.863886$ & $-3.854748$ & $5.6\cdot10^{-3}$ & $0.59$ & $0.324$ & 14 & 1999 & $0.19$ \\
+ & 8$^*$ & Newton & $0$ & $-712.231376$ & $-3.859991$ & $3.6\cdot10^{-4}$ & $12$ & $0.315$ & 20 & 65.5 & $0.026$ \\
+ & 8$^*$ & PDHG+EM$^\dagger$ & $0$ & $-10.817618$ & $-3.861621$ & $-1.3\cdot10^{-3}$ & $12$ & $0.314$ & 19 & 1999 & $0.56$ \\
+ & 9 & EM & $0.05$ & $-3.863263$ & $-3.854748$ & $5.6\cdot10^{-3}$ & $0.59$ & $0.324$ & 13 & 1999 & $0.21$ \\
+ & 9 & Newton & $0$ & $-27.371395$ & $-3.860435$ & $-8.1\cdot10^{-5}$ & $12$ & $0.264$ & 20 & 61 & $0.028$ \\
+ & 9 & PDHG+EM$^\dagger$ & $0$ & $-10.817618$ & $-3.859052$ & $1.3\cdot10^{-3}$ & $6.4$ & $0.309$ & 20 & 1999 & $0.6$ \\
+ & 16 & EM & $0.05$ & $-3.859350$ & $-3.854433$ & $5.9\cdot10^{-3}$ & $0.56$ & $0.322$ & 13 & 1999 & $0.33$ \\
+ & 16 & Newton & $0$ & $-534.834762$ & $-3.860028$ & $3.3\cdot10^{-4}$ & $11$ & $0.305$ & 20 & 11.5 & $9.3\cdot10^{-3}$ \\
+ & 16 & PDHG+EM$^\dagger$ & $0$ & $-10.817618$ & $-3.859217$ & $1.1\cdot10^{-3}$ & $12$ & $0.323$ & 20 & 1999 & $0.77$ \\
+cercanos ($d=2$) & 3 & EM & $0.05$ & $-3.101407$ & $-3.097712$ & $-3.2\cdot10^{-4}$ & $0.22$ & $0.147$ & 0 & 320.5 & $0.02$ \\
+ & 3 & Newton & $0$ & $-362.146621$ & $-3.101407$ & $-4.0\cdot10^{-3}$ & $7.9$ & $0.185$ & 20 & 99 & $0.02$ \\
+ & 3 & PDHG+EM$^\dagger$ & $0$ & $-3.241648$ & $-3.101328$ & $-3.9\cdot10^{-3}$ & $0.23$ & $0.182$ & 20 & 1999 & $0.43$ \\
+ & 4$^*$ & EM & $0.05$ & $-3.101407$ & $-3.097712$ & $-3.2\cdot10^{-4}$ & $0.22$ & $0.147$ & 0 & 429.5 & $0.03$ \\
+ & 4$^*$ & Newton & $0.05$ & $-660.923126$ & $-3.097712$ & $-3.2\cdot10^{-4}$ & $0.22$ & $0.147$ & 20 & 99 & $0.033$ \\
+ & 4$^*$ & PDHG+EM$^\dagger$ & $0$ & $-3.213185$ & $-3.099705$ & $-2.3\cdot10^{-3}$ & $3.5$ & $0.146$ & 20 & 1999 & $0.45$ \\
+ & 5 & EM & $0.05$ & $-3.101407$ & $-3.097712$ & $-3.2\cdot10^{-4}$ & $0.22$ & $0.147$ & 0 & 445 & $0.033$ \\
+ & 5 & Newton & $0$ & $-27.886380$ & $-3.101407$ & $-4.0\cdot10^{-3}$ & $7.9$ & $0.185$ & 20 & 84.5 & $0.023$ \\
+ & 5 & PDHG+EM$^\dagger$ & $0$ & $-3.158589$ & $-3.098156$ & $-7.6\cdot10^{-4}$ & $0.78$ & $0.166$ & 20 & 1999 & $0.48$ \\
+ & 8 & EM & $0$ & $-3.101407$ & $-3.097712$ & $-3.2\cdot10^{-4}$ & $0.22$ & $0.147$ & 0 & 474 & $0.048$ \\
+ & 8 & Newton & $0$ & $-88.954803$ & $-3.097712$ & $-3.2\cdot10^{-4}$ & $0.22$ & $0.147$ & 20 & 72.5 & $0.03$ \\
+ & 8 & PDHG+EM$^\dagger$ & $0.05$ & $-3.102554$ & $-3.097637$ & $-2.4\cdot10^{-4}$ & $0.29$ & $0.188$ & 20 & 1999 & $0.54$ \\
+cercanos ($d=3$) & 4 & EM & $0.1$ & $-4.472770$ & $-4.465151$ & $7.0\cdot10^{-3}$ & $5$ & $0.203$ & 1 & 593 & $0.036$ \\
+ & 4 & Newton & $0$ & $-44.672467$ & $-4.480603$ & $-8.5\cdot10^{-3}$ & $17$ & $0.227$ & 20 & 99 & $0.036$ \\
+ & 4 & PDHG+EM$^\dagger$ & $0$ & $-4.548612$ & $-4.479099$ & $-7.0\cdot10^{-3}$ & $6.9$ & $0.392$ & 20 & 1999 & $0.42$ \\
+ & 5$^*$ & EM & $0.1$ & $-4.472770$ & $-4.464369$ & $7.8\cdot10^{-3}$ & $5.1$ & $0.213$ & 0 & 926 & $0.06$ \\
+ & 5$^*$ & Newton & $0$ & $-213.372597$ & $-4.606694$ & $-0.13$ & $1400$ & $0.504$ & 20 & 93 & $0.024$ \\
+ & 5$^*$ & PDHG+EM$^\dagger$ & $0$ & $-4.519331$ & $-4.472951$ & $-8.3\cdot10^{-4}$ & $16$ & $0.239$ & 20 & 1999 & $0.44$ \\
+ & 6 & EM & $0.05$ & $-4.472770$ & $-4.464071$ & $8.1\cdot10^{-3}$ & $5.1$ & $0.216$ & 4 & 1738.5 & $0.12$ \\
+ & 6 & Newton & $0$ & $-583.621694$ & $-4.472767$ & $-6.5\cdot10^{-4}$ & $5.1$ & $0.199$ & 20 & 70.5 & $0.027$ \\
+ & 6 & PDHG+EM$^\dagger$ & $0$ & $-4.557885$ & $-4.472950$ & $-8.3\cdot10^{-4}$ & $15$ & $0.243$ & 20 & 1999 & $0.47$ \\
+ & 10 & EM & $0.2$ & $-4.470639$ & $-4.460708$ & $0.011$ & $0.63$ & $0.217$ & 5 & 1757 & $0.17$ \\
+ & 10 & Newton & $0$ & $-251.972274$ & $-4.472954$ & $-8.3\cdot10^{-4}$ & $15$ & $0.245$ & 20 & 8.5 & $4.4\cdot10^{-3}$ \\
+ & 10 & PDHG+EM$^\dagger$ & $0$ & $-4.548331$ & $-4.471409$ & $7.1\cdot10^{-4}$ & $15$ & $0.257$ & 20 & 1999 & $0.54$ \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{$k$ fijo (Pregunta 3): 20 reinicios por $(k,\text{método})$ desde $k$ datos al azar (semillas 0 a 19) con pesos iguales; $k^*$: átomos de Frank--Wolfe más fusión. Topes: 2000 iteraciones en EM y PDHG+EM, 100 pasos en Newton (pasos puros en $(s,y)$ sobre $\tilde\ell$, parada si el paso mide menos de $10^{-10}$). EM para si $\ell$ cambia menos de $10^{-12}$. PDHG+EM$^\dagger$: heurística nuestra (10 pasos de PDHG en los pesos con los átomos fijos y luego las posiciones de EM), con una parada adicional que EM no tiene (cambio relativo de $\nu$ menor que $10^{-12}$), así que sus iteraciones y su No conv.\ no son comparables con los de EM. Frac. mejor: fracción de reinicios a menos de $10^{-6}$ del mejor $\ell$ hallado para ese $k$ (las divergidas cuentan como no). $\ell_{\mathrm{NPMLE}}$: el mayor $\ell_X$ final de la tubería NPMLE de la Tabla de resultados, de un método de pesos (en la grilla) o de Newton desde la fusión (fuera de la grilla); aquí Newton en separados ($d=1$), cercanos ($d=1$), continua ($d=1$), cercanos ($d=2$); PDHG con reinicios en separados ($d=2$); EM pesos en cercanos ($d=3$). Si es de la grilla, $k$ fijo puede superarlo. Cert.\ y $W_1$/SW$_1$: los del mejor reinicio; Cert.: máximo de $D - 1$ sobre la grilla fina, refinado por ascenso local; es una cota inferior de $\sup D - 1$, no un certificado riguroso (si es $>0$, el reinicio no es el NPMLE). No conv.: tope, divergencia, un peso $\to0$ o hessiano singular. Iter.\ y tiempo: medianas; los tiempos de EM y PDHG+EM incluyen evaluar $\ell$ en cada iteración, los de las tablas de resultados no incluyen las métricas.}\label{tab:kfijo}
+\end{table}
+
+\begin{table}[htp]
+\centering
+\footnotesize
+\begin{adjustbox}{max width=\linewidth,max totalheight=.66\textheight}
+\begin{tabular}{@{}rlrrrrrrr@{}}
+\toprule
+$d$ & Datos & $n$ & Átomos (grilla 1) & Átomos (grilla 2) & $L^2$ & $(\log n)^d$ & Átomos$/L^2$ & Átomos$/(\log n)^d$ \\
+\midrule
+1 & separados & 50 & 4 & 4 & $30.7$ & $3.91$ & $0.13$ & $1$ \\
+ &  & 100 & 4 & 4 & $36.2$ & $4.61$ & $0.11$ & $0.87$ \\
+ &  & 200 & 5 & 5 & $50.2$ & $5.3$ & $0.1$ & $0.94$ \\
+ &  & 500 & 3 & 3 & $42.3$ & $6.21$ & $0.071$ & $0.48$ \\
+ &  & 1000 & 4 & 4 & $46$ & $6.91$ & $0.087$ & $0.58$ \\
+ &  & 2000 & 5 & 5 & $44.1$ & $7.6$ & $0.11$ & $0.66$ \\
+1 & cercanos & 50 & 3 & 3 & $9.63$ & $3.91$ & $0.31$ & $0.77$ \\
+ &  & 100 & 3 & 3 & $9.14$ & $4.61$ & $0.33$ & $0.65$ \\
+ &  & 200 & 4 & 4 & $19.5$ & $5.3$ & $0.2$ & $0.75$ \\
+ &  & 500 & 3 & 3 & $12.3$ & $6.21$ & $0.24$ & $0.48$ \\
+ &  & 1000 & 2 & 2 & $14.6$ & $6.91$ & $0.14$ & $0.29$ \\
+ &  & 2000 & 2 & 2 & $17.1$ & $7.6$ & $0.12$ & $0.26$ \\
+1 & continua & 50 & 3 & 3 & $16.1$ & $3.91$ & $0.19$ & $0.77$ \\
+ &  & 100 & 4 & 4 & $21.8$ & $4.61$ & $0.18$ & $0.87$ \\
+ &  & 200 & 5 & 5 & $23.3$ & $5.3$ & $0.21$ & $0.94$ \\
+ &  & 500 & 4 & 4 & $23.3$ & $6.21$ & $0.17$ & $0.64$ \\
+ &  & 1000 & 5 & 5 & $27.6$ & $6.91$ & $0.18$ & $0.72$ \\
+ &  & 2000 & 5 & 5 & $27.9$ & $7.6$ & $0.18$ & $0.66$ \\
+2 & separados & 50 & 4 & 6 & --- & $15.3$ & --- & $0.26$ \\
+ &  & 100 & 7 & 9 & --- & $21.2$ & --- & $0.33$ \\
+ &  & 200 & 9 & 10 & --- & $28.1$ & --- & $0.32$ \\
+ &  & 500 & 5 & 5 & --- & $38.6$ & --- & $0.13$ \\
+ &  & 1000 & 3 & 4 & --- & $47.7$ & --- & $0.063$ \\
+2 & cercanos & 50 & 4 & 4 & --- & $15.3$ & --- & $0.26$ \\
+ &  & 100 & 4 & 4 & --- & $21.2$ & --- & $0.19$ \\
+ &  & 200 & 6 & 6 & --- & $28.1$ & --- & $0.21$ \\
+ &  & 500 & 3 & 4 & --- & $38.6$ & --- & $0.078$ \\
+ &  & 1000 & 3 & 4 & --- & $47.7$ & --- & $0.063$ \\
+2 & continua & 50 & 9 & 9 & --- & $15.3$ & --- & $0.59$ \\
+ &  & 100 & 9 & 12 & --- & $21.2$ & --- & $0.42$ \\
+ &  & 200 & 12 & 13 & --- & $28.1$ & --- & $0.43$ \\
+ &  & 500 & 12 & 14 & --- & $38.6$ & --- & $0.31$ \\
+ &  & 1000 & 15 & 19 & --- & $47.7$ & --- & $0.31$ \\
+2 & esfera & 50 & 8 & 12 & --- & $15.3$ & --- & $0.52$ \\
+ &  & 100 & 14 & 16 & --- & $21.2$ & --- & $0.66$ \\
+ &  & 200 & 13 & 18 & --- & $28.1$ & --- & $0.46$ \\
+ &  & 500 & 12 & 15 & --- & $38.6$ & --- & $0.31$ \\
+ &  & 1000 & 10 & 17 & --- & $47.7$ & --- & $0.21$ \\
+3 & separados & 50 & 5 & 7 & --- & $59.9$ & --- & $0.084$ \\
+ &  & 100 & 4 & 9 & --- & $97.7$ & --- & $0.041$ \\
+ &  & 200 & 7 & 10 & --- & $149$ & --- & $0.047$ \\
+ &  & 500 & 5 & 7 & --- & $240$ & --- & $0.021$ \\
+3 & cercanos & 50 & 3 & 4 & --- & $59.9$ & --- & $0.05$ \\
+ &  & 100 & 5 & 7 & --- & $97.7$ & --- & $0.051$ \\
+ &  & 200 & 5 & 8 & --- & $149$ & --- & $0.034$ \\
+ &  & 500 & 3 & 4 & --- & $240$ & --- & $0.012$ \\
+3 & continua & 50 & 12 & 17 & --- & $59.9$ & --- & $0.2$ \\
+ &  & 100 & 4 & 19 & --- & $97.7$ & --- & $0.041$ \\
+ &  & 200 & 3 & 12 & --- & $149$ & --- & $0.02$ \\
+ &  & 500 & 3 & 19 & --- & $240$ & --- & $0.012$ \\
+3 & esfera & 50 & 2 & 16 & --- & $59.9$ & --- & $0.033$ \\
+ &  & 100 & 3 & 11 & --- & $97.7$ & --- & $0.031$ \\
+ &  & 200 & 1 & 11 & --- & $149$ & --- & $6.7\cdot10^{-3}$ \\
+ &  & 500 & 1 & 6 & --- & $240$ & --- & $4.2\cdot10^{-3}$ \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Número de átomos del NPMLE ajustado contra $n$ (semilla 0, una muestra nueva para cada $n$). Conteo: el óptimo exacto en una grilla de la caja de los datos (el conjunto activo de la Tabla~\ref{tab:pdhg}, hasta KKT en la grilla), y sobre él la fusión de los pesos $>0.001$, lo mismo en todas las dimensiones; no Frank--Wolfe, que con paso $2/(t+2)$ nunca anula un peso y, detenido en brecha $10^{-4}$, deja átomos espurios con peso $>10^{-3}$. La fusión es de vecinos en la grilla en $d=1$ y un agrupamiento por distancia (heurístico) en $d\ge2$, así que en $d\ge2$ el conteo es una aproximación. Grillas 1 y 2: $d=1$: 200 y 400 puntos por eje; $d=2$: 20 y 30 puntos por eje; $d=3$: 8 y 12 puntos por eje. $L$: semirrango de los datos ($d=1$). Los cocientes usan la grilla 1. $L^2$, $(\log n)^d$ y las demás referencias de la Tabla~\ref{tab:soporte} son tasas con constantes desconocidas, no cotas numéricas.}\label{tab:atomos}
+\end{table}
+
+\begin{table}[htp]
+\centering
+\footnotesize
+\begin{adjustbox}{max width=\linewidth,max totalheight=.66\textheight}
+\begin{tabular}{@{}rllrrr@{}}
+\toprule
+$d$ & Datos & Grillas & Pendiente (grilla 1) & Pendiente (grilla 2) & Brecha máx. \\
+\midrule
+1 & separados & 200, 400 & $0.08$ & $0.08$ & $7.4\cdot10^{-9}$ \\
+1 & cercanos & 200, 400 & $-0.7$ & $-0.7$ & $2.1\cdot10^{-9}$ \\
+1 & continua & 200, 400 & $0.64$ & $0.64$ & $2.8\cdot10^{-8}$ \\
+2 & separados & 20, 30 & $-0.55$ & $-0.93$ & $1.7\cdot10^{-8}$ \\
+2 & cercanos & 20, 30 & $-0.59$ & $7.3\cdot10^{-3}$ & $1.8\cdot10^{-9}$ \\
+2 & continua & 20, 30 & $0.89$ & $1.1$ & $8.2\cdot10^{-11}$ \\
+2 & esfera & 20, 30 & $0.25$ & $0.45$ & $3.8\cdot10^{-9}$ \\
+3 & separados & 8, 12 & $0.34$ & $0.068$ & $1.1\cdot10^{-7}$ \\
+3 & cercanos & 8, 12 & $7.9\cdot10^{-3}$ & $0.09$ & $1.9\cdot10^{-9}$ \\
+3 & continua & 8, 12 & $-2.9$ & $-0.058$ & $1.1\cdot10^{-10}$ \\
+3 & esfera & 8, 12 & $-2$ & $-1.9$ & $1.9\cdot10^{-9}$ \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Pendiente por mínimos cuadrados de $\log(\text{átomos})$ contra $\log\log n$ en el barrido de la Tabla~\ref{tab:atomos} (conteo sobre el óptimo exacto en la grilla, más fusión). La conjetura $(\log n)^d$ corresponde a pendiente $d$. Brecha máx.: el mayor $\max_jD_{\pi,X}(y_j)-1$ en la grilla de ese óptimo en el barrido (KKT en la grilla salvo esa tolerancia).}\label{tab:atomos-pend}
+\end{table}
+
+\begin{table}[htp]
+\centering
+\footnotesize
+\begin{adjustbox}{max width=\linewidth,max totalheight=.66\textheight}
+\begin{tabular}{@{}llrrrrrrr@{}}
+\toprule
+Datos & Método & Brecha $\le10^{-3}$ & Brecha $\le10^{-5}$ & Brecha $\le10^{-7}$ & Soporte & Corr. máx. & Corr. ref. & Margen ref. \\
+\midrule
+separados ($d=1$) & EM pesos & 764 / $0.016$ (5/5) & no llega (0/5) & no llega (0/5) & no (0/5) & 7 & 2 & $1.5\cdot10^{-5}$ \\
+ & Frank--Wolfe & 608 / $0.015$ (5/5) & 7009 / $0.16$ (1/5) & no llega (0/5) & no (0/5) & 10 &  &  \\
+ & PDHG & 1467 / $0.064$ (5/5) & no llega (0/5) & no llega (0/5) & no (0/5) & 3 &  &  \\
+ & PDHG con reinicios & 1169 / $0.056$ (5/5) & 11576 / $0.53$ (4/5) & no llega (0/5) & 10574 (3/5) & 2 &  &  \\
+cercanos ($d=1$) & EM pesos & 813 / $0.017$ (5/5) & no llega (0/5) & no llega (0/5) & no (0/5) & 77 & 2 & $1.6\cdot10^{-6}$ \\
+ & Frank--Wolfe & 205 / $5.9\cdot10^{-3}$ (5/5) & 8610 / $0.19$ (5/5) & no llega (0/5) & no (0/5) & 18 &  &  \\
+ & PDHG & 2202 / $0.098$ (5/5) & no llega (0/5) & no llega (0/5) & no (0/5) & 16 &  &  \\
+ & PDHG con reinicios & 1332 / $0.06$ (5/5) & 15425 / $0.61$ (4/5) & no llega (0/5) & no (0/5) & 5 &  &  \\
+continua ($d=1$) & EM pesos & 762 / $0.015$ (5/5) & no llega (0/5) & no llega (0/5) & no (0/5) & 93 & 2 & $1.8\cdot10^{-6}$ \\
+ & Frank--Wolfe & 541 / $0.012$ (5/5) & 14273 / $0.33$ (3/5) & no llega (0/5) & no (0/5) & 33 &  &  \\
+ & PDHG & 3983 / $0.17$ (5/5) & no llega (0/5) & no llega (0/5) & no (0/5) & 11 &  &  \\
+ & PDHG con reinicios & 1407 / $0.075$ (5/5) & 8087 / $0.4$ (5/5) & no llega (0/5) & 17003 (1/5) & 2 &  &  \\
+separados ($d=2$) & EM pesos & 673 / $0.035$ (5/5) & 6172 / $0.33$ (4/5) & 11012 / $0.54$ (3/5) & 9995 (2/5) & --- & --- & $1.1\cdot10^{-3}$ \\
+ & Frank--Wolfe & 1821 / $0.089$ (5/5) & no llega (0/5) & no llega (0/5) & no (0/5) & --- &  &  \\
+ & PDHG & 13337 / $1.1$ (1/5) & no llega (0/5) & no llega (0/5) & no (0/5) & --- &  &  \\
+ & PDHG con reinicios & 3808 / $0.31$ (5/5) & 11290 / $0.87$ (2/5) & 15413 / $1.2$ (2/5) & 4696 (4/5) & --- &  &  \\
+esfera ($d=2$) & EM pesos & 750 / $0.035$ (5/5) & 11102 / $0.54$ (3/5) & no llega (0/5) & no (0/5) & --- & --- & $9.6\cdot10^{-5}$ \\
+ & Frank--Wolfe & 3979 / $0.19$ (5/5) & no llega (0/5) & no llega (0/5) & no (0/5) & --- &  &  \\
+ & PDHG & 8985 / $0.72$ (4/5) & 17904 / $1.4$ (2/5) & no llega (0/5) & 12851 (1/5) & --- &  &  \\
+ & PDHG con reinicios & 2023 / $0.2$ (5/5) & 9962 / $0.9$ (4/5) & 12302 / $0.9$ (3/5) & 8958 (4/5) & --- &  &  \\
+separados ($d=3$) & EM pesos & 274 / $0.015$ (5/5) & 1481 / $0.1$ (5/5) & 4885 / $0.33$ (5/5) & 2019 (2/5) & --- & --- & $9.9\cdot10^{-4}$ \\
+ & Frank--Wolfe & 4848 / $0.3$ (5/5) & no llega (0/5) & no llega (0/5) & no (0/5) & --- &  &  \\
+ & PDHG & no llega (0/5) & no llega (0/5) & no llega (0/5) & no (0/5) & --- &  &  \\
+ & PDHG con reinicios & 1382 / $0.15$ (5/5) & 2900 / $0.31$ (5/5) & 3475 / $0.37$ (5/5) & 1211 (5/5) & --- &  &  \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Métodos de pesos con la brecha de dualidad exacta (Proposición~\ref{prop:brecha}), 5 semillas por conjunto de datos (muestras distintas), tope de 20000 iteraciones, mismas grillas que en las tablas de resultados. Cada nivel: mediana de iteraciones / mediana de segundos (solo pasos) entre las semillas que llegan, y cuántas llegan. PDHG: $\tau=\sigma=0.99/\lVert A\rVert_2$. PDHG con reinicios: la variante de la Sección~\ref{sec:pdhg} (chequeo cada 64 iteraciones). Referencia: conjunto activo totalmente correctivo (Newton en el símplex restringido al soporte, que puede sacar átomos, y se agrega el $j$ con mayor $D_{\pi,X}(y_j)>1$ hasta que no queda ninguno), con brecha $\le1.2\cdot10^{-8}$ en todas las instancias. Soporte: mediana de la primera iteración desde la cual $\{j:w_j>0\}$ coincide con el de la referencia y no cambia más (EM: $w_j>1\cdot10^{-8}$), y en cuántas semillas pasa. Frank--Wolfe con paso $2/(t+2)$ nunca anula un peso, así que su Soporte ``no'' y sus corridas largas son por construcción. En EM el peso fuera del soporte con mayor $D_{\pi,X}$ decrece asintóticamente como $(1-\text{margen})^t$, así que con margen del orden de $10^{-6}$ el umbral $10^{-8}$ no se alcanza dentro del tope. Corr. máx.: mediana del tamaño máximo de las corridas de átomos vecinos del soporte final ($d=1$); Corr. ref.: lo mismo en la referencia. Margen ref.: mediana de $1-\max_{j\notin\operatorname{supp}}D_{\pi,X}(y_j)$ en la referencia.}\label{tab:pdhg}
+\end{table}

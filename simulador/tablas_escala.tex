@@ -1,0 +1,43 @@
+\begin{table}[htp]
+\centering
+\footnotesize
+\begin{adjustbox}{max width=\linewidth,max totalheight=.66\textheight}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$n$ & $L$ & Átomos FW & FW: total (s) & FW: Newton conv. & FW: brecha cert. \\
+\midrule
+500 & $5.66$ & 5 & $0.14$ & 11/15 (11) & $2.6\cdot10^{-13}$ \\
+1000 & $5.42$ & 4 & $0.17$ & 8/15 (8) & $4.3\cdot10^{-13}$ \\
+2000 & $5.89$ & 5 & $0.45$ & 8/15 (6) & $0.038$ \\
+5000 & $5.83$ & 4 & $0.73$ & 8/15 (3) & $4.9\cdot10^{-3}$ \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Escalamiento con $n$ de las tuberías Frank--Wolfe (FW) y PDHG con reinicios (PDHG-r) $\to$ fusión $\to$ Newton, con separados, cercanos, continua (15 instancias por fila; versión reducida). $L=\max_i|x_i|$. Átomos FW: tras la fusión de la salida de Frank--Wolfe. Datos de $d=1$ (separados, cercanos, continua; $n$ nuevo en cada fila, semillas 0 a 4). Como la Tabla~\ref{tab:tuberia}: grilla de 200 puntos en el rango de los datos, fase 1 hasta brecha de dualidad exacta $\le1\cdot10^{-4}$ o 20000 iteraciones, fusión de corridas de vecinos, Newton puro con tope 50 (convergido si el último paso mide menos de $10^{-8}$). Newton conv.: semillas en que Newton converge, de cuántas, y entre paréntesis en cuántas además la brecha cert.\ es $\le10^{-6}$. Tiempos de pared (\texttt{time.perf\_counter}) en segundos, medianas; el total suma núcleo $A$, fase 1, fusión y Newton, con la instrumentación de cada iteración (brecha dual y $\ell_X$ en la fase 1, valores propios del hessiano para Kantorovich en Newton) y sin el certificado. Brecha cert.: mediana de la cota superior de $\sup_yD_{\pi,X}(y)-1$ de \texttt{brecha\_certificada} en la salida de Newton (máximo de $D$ en una grilla refinada más $B\varepsilon^2/8$; término $B\varepsilon^2/8\le9.0\cdot10^{-13}$ en todas las corridas). Máquina: AMD Ryzen 7 7445HS w/ Radeon 740M Graphics, 12 hilos (12 disponibles), 23 GiB de RAM, Linux 7.2.4-100.fc43.x86\_64, Python 3.12.16, NumPy 2.5.5 (OpenBLAS); una corrida a la vez.}\label{tab:escala}
+\end{table}
+
+\begin{table}[htp]
+\centering
+\footnotesize
+\begin{adjustbox}{max width=\linewidth,max totalheight=.66\textheight}
+\begin{tabular}{@{}rllrrrrrrrrrrr@{}}
+\toprule
+$n$ & Datos & Fase 1 & $L$ & Iter. f1 & Núcleo (s) & Fase 1 (s) & Fase 1 pasos (s) & Átomos & Iter. Newton & Newton conv. & Newton (s) & Total (s) & Brecha cert. \\
+\midrule
+500 & separados & FW & $7.11$ & 3606 (5/5) & $4.9\cdot10^{-4}$ & $0.2$ & $0.089$ & 5 & 4 & 5/5 (5) & $1.8\cdot10^{-3}$ & $0.2$ & $5.4\cdot10^{-13}$ \\
+ & cercanos & FW & $4.11$ & 1235 (5/5) & $5.0\cdot10^{-4}$ & $0.07$ & $0.031$ & 4 & 12 & 3/5 (3) & $3.9\cdot10^{-3}$ & $0.075$ & $1.1\cdot10^{-13}$ \\
+ & continua & FW & $5.66$ & 3167 (5/5) & $4.7\cdot10^{-4}$ & $0.17$ & $0.073$ & 5 & 4 & 3/5 (3) & $1.6\cdot10^{-3}$ & $0.17$ & $2.6\cdot10^{-13}$ \\
+1000 & separados & FW & $6.75$ & 2624 (5/5) & $8.3\cdot10^{-4}$ & $0.25$ & $0.12$ & 4 & 7 & 4/5 (4) & $3.3\cdot10^{-3}$ & $0.26$ & $4.9\cdot10^{-13}$ \\
+ & cercanos & FW & $3.85$ & 665 (5/5) & $8.1\cdot10^{-4}$ & $0.071$ & $0.033$ & 5 & 26 & 0/5 (0) & $0.012$ & $0.099$ & $9.9\cdot10^{-14}$ \\
+ & continua & FW & $5.42$ & 2898 (5/5) & $8.9\cdot10^{-4}$ & $0.29$ & $0.14$ & 5 & 8 & 4/5 (4) & $4.0\cdot10^{-3}$ & $0.29$ & $2.6\cdot10^{-13}$ \\
+2000 & separados & FW & $7.3$ & 2997 (5/5) & $2.0\cdot10^{-3}$ & $0.55$ & $0.26$ & 4 & 8 & 4/5 (2) & $6.7\cdot10^{-3}$ & $0.56$ & $0.036$ \\
+ & cercanos & FW & $4.72$ & 1458 (5/5) & $2.6\cdot10^{-3}$ & $0.24$ & $0.12$ & 4 & 7 & 2/5 (2) & $7.5\cdot10^{-3}$ & $0.27$ & $0.073$ \\
+ & continua & FW & $5.89$ & 3229 (5/5) & $2.8\cdot10^{-3}$ & $0.58$ & $0.27$ & 6 & 26 & 2/5 (2) & $0.021$ & $0.6$ & $3$ \\
+5000 & separados & FW & $7.66$ & 2411 (5/5) & $4.8\cdot10^{-3}$ & $0.88$ & $0.42$ & 4 & 12 & 3/5 (1) & $0.025$ & $0.89$ & $4.9\cdot10^{-3}$ \\
+ & cercanos & FW & $4.66$ & 726 (5/5) & $4.4\cdot10^{-3}$ & $0.26$ & $0.12$ & 4 & 23 & 2/5 (1) & $0.049$ & $0.29$ & $5.9\cdot10^{-4}$ \\
+ & continua & FW & $5.83$ & 3192 (5/5) & $4.0\cdot10^{-3}$ & $0.96$ & $0.45$ & 4 & 8 & 3/5 (1) & $0.038$ & $0.98$ & $0.015$ \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Escalamiento con $n$, detalle por tipo de datos (Tabla~\ref{tab:escala}). Iter. f1: mediana de iteraciones de la fase 1 y cuántas semillas llegan a la tolerancia. Fase 1 pasos: solo los pasos, sin la instrumentación, como en las demás tablas. Átomos: tras la fusión. Iter. Newton: mediana sobre todas las semillas. Datos de $d=1$ (separados, cercanos, continua; $n$ nuevo en cada fila, semillas 0 a 4). Como la Tabla~\ref{tab:tuberia}: grilla de 200 puntos en el rango de los datos, fase 1 hasta brecha de dualidad exacta $\le1\cdot10^{-4}$ o 20000 iteraciones, fusión de corridas de vecinos, Newton puro con tope 50 (convergido si el último paso mide menos de $10^{-8}$). Newton conv.: semillas en que Newton converge, de cuántas, y entre paréntesis en cuántas además la brecha cert.\ es $\le10^{-6}$. Tiempos de pared (\texttt{time.perf\_counter}) en segundos, medianas; el total suma núcleo $A$, fase 1, fusión y Newton, con la instrumentación de cada iteración (brecha dual y $\ell_X$ en la fase 1, valores propios del hessiano para Kantorovich en Newton) y sin el certificado. Brecha cert.: mediana de la cota superior de $\sup_yD_{\pi,X}(y)-1$ de \texttt{brecha\_certificada} en la salida de Newton (máximo de $D$ en una grilla refinada más $B\varepsilon^2/8$; término $B\varepsilon^2/8\le9.0\cdot10^{-13}$ en todas las corridas). Máquina: AMD Ryzen 7 7445HS w/ Radeon 740M Graphics, 12 hilos (12 disponibles), 23 GiB de RAM, Linux 7.2.4-100.fc43.x86\_64, Python 3.12.16, NumPy 2.5.5 (OpenBLAS); una corrida a la vez.}\label{tab:escala-completa}
+\end{table}

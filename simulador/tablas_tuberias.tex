@@ -1,0 +1,171 @@
+\begin{table}[htp]
+\centering
+\footnotesize
+\begin{adjustbox}{max width=\linewidth,max totalheight=.62\textheight}
+\begin{tabular}{@{}rlllrrrrrrrrrrrl@{}}
+\toprule
+$d$ & Datos & Candidatos & Método & $m$ & Iter. & Tiempo (s) & $\ell_X$ & $\ell_{\mathrm{ref}}-\ell_X$ & Brecha $C$ & Brecha fina & Brecha m.-s. & Cota & Átomos & SW$_1$ & Estado \\
+\midrule
+2 & separados & grilla & Frank--Wolfe & 625 & 11420 & $0.59$ & $-3.860355$ & $6.3\cdot10^{-3}$ & $1.0\cdot10^{-4}$ & $0.017$ & $0.017$ & $0.017$ & 14 & $0.446$ & conv. \\
+ &  & grilla & PDHG reinicios & 625 & 9699 & $0.78$ & $-3.860354$ & $6.3\cdot10^{-3}$ & $3.4\cdot10^{-4}$ & $0.024$ & $0.024$ & $0.024$ & 14 & $0.446$ & conv. \\
+ &  & grilla & EM pesos & 625 & 2127 & $0.1$ & $-3.860361$ & $6.3\cdot10^{-3}$ & $1.0\cdot10^{-4}$ & $0.024$ & $0.024$ & $0.024$ & 16 & $0.446$ & conv. \\
+ &  & datos & Frank--Wolfe & 400 & 8472 & $0.29$ & $-3.855233$ & $1.1\cdot10^{-3}$ & $9.2\cdot10^{-5}$ & $0.047$ & $0.047$ & $0.046$ & 17 & $0.341$ & conv. \\
+ &  & datos & PDHG reinicios & 400 & 20000 & $1.1$ & $-3.855245$ & $1.1\cdot10^{-3}$ & $3.1\cdot10^{-4}$ & $0.054$ & $0.054$ & $0.053$ & 14 & $0.338$ & tope de iter. \\
+ &  & datos & EM pesos & 400 & 6821 & $0.23$ & $-3.855239$ & $1.1\cdot10^{-3}$ & $1.0\cdot10^{-4}$ & $0.052$ & $0.052$ & $0.051$ & 16 & $0.339$ & conv. \\
+ &  & grilla fina (ref.) & conjunto activo & 10201 & --- & $0.37$ & $-3.854096$ & $0$ & $1.2\cdot10^{-12}$ & $1.2\cdot10^{-3}$ & $1.2\cdot10^{-3}$ & $1.2\cdot10^{-3}$ & 14 & $0.335$ & conv. \\
+ & cercanos & grilla & Frank--Wolfe & 625 & 2343 & $0.14$ & $-3.098535$ & $1.1\cdot10^{-3}$ & $1.0\cdot10^{-4}$ & $1.7\cdot10^{-3}$ & $1.7\cdot10^{-3}$ & $1.7\cdot10^{-3}$ & 7 & $0.2$ & conv. \\
+ &  & grilla & PDHG reinicios & 625 & 19720 & $1.7$ & $-3.098531$ & $1.1\cdot10^{-3}$ & $1.0\cdot10^{-4}$ & $0.01$ & $0.01$ & $0.01$ & 7 & $0.2$ & conv. \\
+ &  & grilla & EM pesos & 625 & 2224 & $0.12$ & $-3.098552$ & $1.1\cdot10^{-3}$ & $1.0\cdot10^{-4}$ & $0.01$ & $0.01$ & $0.01$ & 12 & $0.199$ & conv. \\
+ &  & datos & Frank--Wolfe & 400 & 1725 & $0.057$ & $-3.097929$ & $4.7\cdot10^{-4}$ & $1.0\cdot10^{-4}$ & $0.013$ & $0.013$ & $0.013$ & 9 & $0.145$ & conv. \\
+ &  & datos & PDHG reinicios & 400 & 20000 & $1.1$ & $-3.101687$ & $4.2\cdot10^{-3}$ & $9.2$ & $9.2$ & $9.2$ & $2.3$ & 12 & $0.144$ & tope de iter. \\
+ &  & datos & EM pesos & 400 & 5918 & $0.19$ & $-3.097973$ & $5.2\cdot10^{-4}$ & $1.0\cdot10^{-4}$ & $0.013$ & $0.013$ & $0.013$ & 18 & $0.147$ & conv. \\
+ &  & grilla fina (ref.) & conjunto activo & 10201 & --- & $0.22$ & $-3.097457$ & $0$ & $-1.1\cdot10^{-16}$ & $5.8\cdot10^{-4}$ & $5.8\cdot10^{-4}$ & $5.8\cdot10^{-4}$ & 8 & $0.152$ & conv. \\
+ & continua & grilla & Frank--Wolfe & 625 & 17869 & $0.88$ & $-4.113797$ & $8.1\cdot10^{-4}$ & $1.0\cdot10^{-4}$ & $2.5\cdot10^{-3}$ & $2.5\cdot10^{-3}$ & $2.5\cdot10^{-3}$ & 29 & $0.281$ & conv. \\
+ &  & grilla & PDHG reinicios & 625 & 12794 & $1.1$ & $-4.113798$ & $8.2\cdot10^{-4}$ & $9.6\cdot10^{-5}$ & $2.4\cdot10^{-3}$ & $2.4\cdot10^{-3}$ & $2.4\cdot10^{-3}$ & 29 & $0.281$ & conv. \\
+ &  & grilla & EM pesos & 625 & 4727 & $0.23$ & $-4.113808$ & $8.3\cdot10^{-4}$ & $1.0\cdot10^{-4}$ & $2.9\cdot10^{-3}$ & $2.9\cdot10^{-3}$ & $2.9\cdot10^{-3}$ & 34 & $0.279$ & conv. \\
+ &  & datos & Frank--Wolfe & 400 & 14860 & $0.51$ & $-4.114496$ & $1.5\cdot10^{-3}$ & $9.9\cdot10^{-5}$ & $0.081$ & $0.081$ & $0.078$ & 26 & $0.288$ & conv. \\
+ &  & datos & PDHG reinicios & 400 & 20000 & $1$ & $-4.114502$ & $1.5\cdot10^{-3}$ & $1.6\cdot10^{-4}$ & $0.085$ & $0.085$ & $0.081$ & 27 & $0.285$ & tope de iter. \\
+ &  & datos & EM pesos & 400 & 5554 & $0.17$ & $-4.114517$ & $1.5\cdot10^{-3}$ & $1.0\cdot10^{-4}$ & $0.085$ & $0.085$ & $0.082$ & 39 & $0.284$ & conv. \\
+ &  & grilla fina (ref.) & conjunto activo & 10201 & --- & $1$ & $-4.112983$ & $0$ & $1.2\cdot10^{-14}$ & $2.9\cdot10^{-4}$ & $2.9\cdot10^{-4}$ & $2.9\cdot10^{-4}$ & 27 & $0.31$ & conv. \\
+ & esfera & grilla & Frank--Wolfe & 625 & 20000 & $0.96$ & $-4.578978$ & $3.0\cdot10^{-3}$ & $3.7\cdot10^{-4}$ & $8.7\cdot10^{-3}$ & $8.7\cdot10^{-3}$ & $8.6\cdot10^{-3}$ & 33 & $0.243$ & tope de iter. \\
+ &  & grilla & PDHG reinicios & 625 & 6027 & $0.45$ & $-4.578978$ & $3.0\cdot10^{-3}$ & $1.0\cdot10^{-4}$ & $9.1\cdot10^{-3}$ & $9.1\cdot10^{-3}$ & $9.1\cdot10^{-3}$ & 33 & $0.243$ & conv. \\
+ &  & grilla & EM pesos & 625 & 2776 & $0.12$ & $-4.578984$ & $3.0\cdot10^{-3}$ & $1.0\cdot10^{-4}$ & $9.1\cdot10^{-3}$ & $9.1\cdot10^{-3}$ & $9.1\cdot10^{-3}$ & 35 & $0.243$ & conv. \\
+ &  & datos & Frank--Wolfe & 400 & 20000 & $0.7$ & $-4.578311$ & $2.4\cdot10^{-3}$ & $3.5\cdot10^{-4}$ & $0.023$ & $0.023$ & $0.023$ & 34 & $0.255$ & tope de iter. \\
+ &  & datos & PDHG reinicios & 400 & 6904 & $0.49$ & $-4.578321$ & $2.4\cdot10^{-3}$ & $1.1\cdot10^{-4}$ & $0.025$ & $0.025$ & $0.025$ & 36 & $0.253$ & conv. \\
+ &  & datos & EM pesos & 400 & 4479 & $0.14$ & $-4.578331$ & $2.4\cdot10^{-3}$ & $1.0\cdot10^{-4}$ & $0.025$ & $0.025$ & $0.025$ & 44 & $0.25$ & conv. \\
+ &  & grilla fina (ref.) & conjunto activo & 10201 & --- & $0.4$ & $-4.575956$ & $0$ & $3.3\cdot10^{-9}$ & $5.6\cdot10^{-4}$ & $5.6\cdot10^{-4}$ & $5.6\cdot10^{-4}$ & 31 & $0.282$ & conv. \\
+3 & separados & grilla & Frank--Wolfe & 1000 & 20000 & $1.4$ & $-5.550252$ & $0.07$ & $4.7\cdot10^{-4}$ & $0.17$ & $0.17$ & $0.16$ & 29 & $0.48$ & tope de iter. \\
+ &  & grilla & PDHG reinicios & 1000 & 2379 & $0.23$ & $-5.550250$ & $0.07$ & $2.6\cdot10^{-4}$ & $0.17$ & $0.17$ & $0.16$ & 27 & $0.48$ & conv. \\
+ &  & grilla & EM pesos & 1000 & 635 & $0.037$ & $-5.550251$ & $0.07$ & $1.0\cdot10^{-4}$ & $0.17$ & $0.17$ & $0.16$ & 28 & $0.48$ & conv. \\
+ &  & datos & Frank--Wolfe & 300 & 20000 & $0.35$ & $-5.487801$ & $7.6\cdot10^{-3}$ & $2.9\cdot10^{-4}$ & $0.061$ & $0.061$ & $0.059$ & 25 & $0.348$ & tope de iter. \\
+ &  & datos & PDHG reinicios & 300 & 15052 & $0.52$ & $-5.487799$ & $7.6\cdot10^{-3}$ & $1.3\cdot10^{-4}$ & $0.065$ & $0.065$ & $0.063$ & 25 & $0.347$ & conv. \\
+ &  & datos & EM pesos & 300 & 1272 & $0.02$ & $-5.487806$ & $7.6\cdot10^{-3}$ & $1.0\cdot10^{-4}$ & $0.065$ & $0.065$ & $0.063$ & 27 & $0.347$ & conv. \\
+ &  & grilla fina (ref.) & conjunto activo & 9261 & --- & $0.55$ & $-5.480186$ & $0$ & $7.4\cdot10^{-9}$ & $0.033$ & $0.033$ & $0.033$ & 24 & $0.343$ & conv. \\
+ & cercanos & grilla & Frank--Wolfe & 1000 & 8521 & $0.57$ & $-4.472122$ & $9.8\cdot10^{-3}$ & $9.1\cdot10^{-5}$ & $0.14$ & $0.14$ & $0.13$ & 15 & $0.3$ & conv. \\
+ &  & grilla & PDHG reinicios & 1000 & 14078 & $1.3$ & $-4.472122$ & $9.8\cdot10^{-3}$ & $1.0\cdot10^{-4}$ & $0.15$ & $0.15$ & $0.14$ & 15 & $0.299$ & conv. \\
+ &  & grilla & EM pesos & 1000 & 8310 & $0.51$ & $-4.472121$ & $9.8\cdot10^{-3}$ & $1.0\cdot10^{-4}$ & $0.15$ & $0.15$ & $0.14$ & 15 & $0.3$ & conv. \\
+ &  & datos & Frank--Wolfe & 300 & 6377 & $0.13$ & $-4.464091$ & $1.8\cdot10^{-3}$ & $9.5\cdot10^{-5}$ & $0.052$ & $0.052$ & $0.051$ & 13 & $0.206$ & conv. \\
+ &  & datos & PDHG reinicios & 300 & 20000 & $0.7$ & $-4.472327$ & $0.01$ & $7.7$ & $7.7$ & $7.7$ & $2.2$ & 11 & $0.198$ & tope de iter. \\
+ &  & datos & EM pesos & 300 & 3761 & $0.062$ & $-4.464098$ & $1.8\cdot10^{-3}$ & $1.0\cdot10^{-4}$ & $0.054$ & $0.054$ & $0.052$ & 14 & $0.205$ & conv. \\
+ &  & grilla fina (ref.) & conjunto activo & 9261 & --- & $0.069$ & $-4.462276$ & $0$ & $2.2\cdot10^{-16}$ & $0.032$ & $0.032$ & $0.031$ & 15 & $0.255$ & conv. \\
+ & continua & grilla & Frank--Wolfe & 1000 & 20000 & $1.2$ & $-6.107827$ & $0.03$ & $9.4\cdot10^{-4}$ & $0.24$ & $0.24$ & $0.21$ & 62 & $0.228$ & tope de iter. \\
+ &  & grilla & PDHG reinicios & 1000 & 2494 & $0.24$ & $-6.107822$ & $0.03$ & $1.6\cdot10^{-3}$ & $0.24$ & $0.24$ & $0.22$ & 63 & $0.228$ & conv. \\
+ &  & grilla & EM pesos & 1000 & 1357 & $0.078$ & $-6.107823$ & $0.03$ & $1.0\cdot10^{-4}$ & $0.25$ & $0.25$ & $0.22$ & 64 & $0.228$ & conv. \\
+ &  & datos & Frank--Wolfe & 300 & 20000 & $0.37$ & $-6.092600$ & $0.015$ & $8.6\cdot10^{-4}$ & $0.17$ & $0.17$ & $0.16$ & 59 & $0.233$ & tope de iter. \\
+ &  & datos & PDHG reinicios & 300 & 6676 & $0.23$ & $-6.092596$ & $0.015$ & $9.6\cdot10^{-5}$ & $0.18$ & $0.18$ & $0.17$ & 59 & $0.233$ & conv. \\
+ &  & datos & EM pesos & 300 & 2649 & $0.044$ & $-6.092598$ & $0.015$ & $1.0\cdot10^{-4}$ & $0.18$ & $0.18$ & $0.17$ & 60 & $0.233$ & conv. \\
+ &  & grilla fina (ref.) & conjunto activo & 9261 & --- & $0.27$ & $-6.077762$ & $0$ & $-1.7\cdot10^{-15}$ & $0.032$ & $0.032$ & $0.031$ & 59 & $0.244$ & conv. \\
+ & esfera & grilla & Frank--Wolfe & 1000 & 20000 & $1.2$ & $-6.635216$ & $0.054$ & $1.1\cdot10^{-3}$ & $0.4$ & $0.4$ & $0.33$ & 80 & $0.313$ & tope de iter. \\
+ &  & grilla & PDHG reinicios & 1000 & 1452 & $0.15$ & $-6.635212$ & $0.054$ & $9.9\cdot10^{-5}$ & $0.4$ & $0.4$ & $0.34$ & 80 & $0.313$ & conv. \\
+ &  & grilla & EM pesos & 1000 & 1410 & $0.081$ & $-6.635213$ & $0.054$ & $1.0\cdot10^{-4}$ & $0.4$ & $0.4$ & $0.34$ & 80 & $0.313$ & conv. \\
+ &  & datos & Frank--Wolfe & 300 & 20000 & $0.4$ & $-6.606429$ & $0.025$ & $1.3\cdot10^{-3}$ & $0.16$ & $0.16$ & $0.14$ & 91 & $0.311$ & tope de iter. \\
+ &  & datos & PDHG reinicios & 300 & 3044 & $0.13$ & $-6.606423$ & $0.025$ & $9.7\cdot10^{-5}$ & $0.16$ & $0.16$ & $0.14$ & 91 & $0.311$ & conv. \\
+ &  & datos & EM pesos & 300 & 1634 & $0.028$ & $-6.606425$ & $0.025$ & $1.0\cdot10^{-4}$ & $0.16$ & $0.16$ & $0.14$ & 92 & $0.311$ & conv. \\
+ &  & grilla fina (ref.) & conjunto activo & 9261 & --- & $0.39$ & $-6.581696$ & $0$ & $7.2\cdot10^{-12}$ & $0.084$ & $0.084$ & $0.08$ & 84 & $0.314$ & conv. \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Átomos candidatos en una grilla contra los datos como átomos ($m=n$), en $d=2$ ($n=400$, grilla de $25^2$ puntos en la caja de los datos) y $d=3$ ($n=300$, grilla de $10^3$), semilla 0: los mismos datos que las Tablas~\ref{tab:res-d2} y~\ref{tab:res-d3}, con las corridas en la grilla recalculadas. Métodos de pesos sobre los candidatos con parada en brecha de dualidad exacta (Proposición~\ref{prop:brecha}) $\le10^{-4}$ y tope de 20000 iteraciones; PDHG con reinicios es la variante de la Sección~\ref{sec:pdhg}. Referencia: el óptimo en la grilla fina ($101^2$ puntos en $d=2$, $21^3$ en $d=3$, la misma de la brecha fina), calculado con el conjunto activo totalmente correctivo de la Tabla~\ref{tab:pdhg} hasta KKT en esa grilla (brecha $<10^{-7}$; sin conteo de iteraciones); su $\ell_{\mathrm{ref}}$ es una cota inferior del $\ell_X$ del NPMLE, no el NPMLE. Brecha $C$: $\max_jD_{\pi,X}(y_j)-1$ en los candidatos. Brecha fina: el máximo en la grilla fina. Brecha m.-s.: $\max D_{\pi,X}-1$ en los puntos finales del ascenso de punto fijo $y\leftarrow\sum_iw_i(y)x_i/\sum_iw_i(y)$, $w_i(y)=\varphi_d(x_i-y)/P_\pi(x_i)$, desde cada dato y cada átomo con peso $>0.001$ (a lo más 2000 pasos por punto, parada cuando el paso mide menos de $10^{-7}$). El ascenso no decrece $D_{\pi,X}$, así que es una cota inferior de $\sup_yD_{\pi,X}(y)-1$ y no un certificado. En las 56 corridas la brecha m.-s. es al menos la brecha fina; 286 puntos de partida en total seguían moviéndose al tope (su valor de $D_{\pi,X}$ cuenta igual, porque es el de un punto alcanzado). Cota: $\log(1+b)$ con $b$ la mayor de las brechas estimadas, que es la cota de $\ell_X(\hat\pi)-\ell_X(\pi)$ de la Proposición~\ref{prop:gap} con el supremo estimado (así que tampoco es una cota garantizada). Átomos: pesos $>0.001$. SW$_1$: estimación sliced-$W_1$ a $\pi_0$ (200 direcciones; $\pi_0$ continua aproximada por 4000 muestras). Tiempo: solo los pasos, sin las métricas.}\label{tab:atomos-datos}
+\end{table}
+
+\begin{table}[htp]
+\centering
+\footnotesize
+\begin{adjustbox}{max width=\linewidth,max totalheight=.62\textheight}
+\begin{tabular}{@{}rllrrrrrrrrrl@{}}
+\toprule
+$d$ & Datos & Método & Iter. & Tiempo (s) & $\ell_X$ & Brecha $C$ & Brecha m.-s. & M.-s. sin conv. & Cota & Átomos & SW$_1$ & Estado \\
+\midrule
+5 & cercanos & Frank--Wolfe & 20000 & $0.41$ & $-7.354742$ & $3.0\cdot10^{-4}$ & $0.27$ & 0 & $0.24$ & 24 & $0.317$ & tope de iter. \\
+ &  & PDHG reinicios & 13558 & $0.5$ & $-7.354739$ & $9.3\cdot10^{-5}$ & $0.27$ & 0 & $0.24$ & 24 & $0.316$ & conv. \\
+ &  & EM pesos & 966 & $0.017$ & $-7.354742$ & $1.0\cdot10^{-4}$ & $0.27$ & 0 & $0.24$ & 25 & $0.316$ & conv. \\
+ & continua & Frank--Wolfe & 20000 & $0.33$ & $-9.585245$ & $4.9\cdot10^{-3}$ & $0.24$ & 0 & $0.21$ & 227 & $0.162$ & tope de iter. \\
+ &  & PDHG reinicios & 4466 & $0.16$ & $-9.585222$ & $0.013$ & $0.23$ & 4 & $0.21$ & 227 & $0.161$ & conv. \\
+ &  & EM pesos & 817 & $0.012$ & $-9.585220$ & $1.0\cdot10^{-4}$ & $0.23$ & 7 & $0.21$ & 227 & $0.162$ & conv. \\
+ & esfera & Frank--Wolfe & 20000 & $0.41$ & $-9.672849$ & $6.0\cdot10^{-3}$ & $0.24$ & 0 & $0.21$ & 231 & $0.243$ & tope de iter. \\
+ &  & PDHG reinicios & 5401 & $0.21$ & $-9.672821$ & $3.4\cdot10^{-3}$ & $0.23$ & 0 & $0.21$ & 230 & $0.242$ & conv. \\
+ &  & EM pesos & 837 & $0.015$ & $-9.672820$ & $9.9\cdot10^{-5}$ & $0.24$ & 0 & $0.21$ & 230 & $0.242$ & conv. \\
+10 & cercanos & Frank--Wolfe & 20000 & $0.35$ & $-14.194679$ & $5.1\cdot10^{-3}$ & $0.75$ & 0 & $0.56$ & 185 & $0.554$ & tope de iter. \\
+ &  & PDHG reinicios & 20000 & $0.69$ & $-15.061281$ & $1500$ & $1500$ & 0 & $7.3$ & 6 & $0.399$ & tope de iter. \\
+ &  & EM pesos & 686 & $0.011$ & $-14.194637$ & $1.0\cdot10^{-4}$ & $0.74$ & 0 & $0.55$ & 185 & $0.552$ & conv. \\
+ & continua & Frank--Wolfe & 20000 & $0.48$ & $-14.889598$ & $0.015$ & $0.017$ & 0 & $0.017$ & 300 & $0.231$ & tope de iter. \\
+ &  & PDHG reinicios & 1889 & $0.086$ & $-14.889564$ & $9.1\cdot10^{-3}$ & $0.017$ & 0 & $0.017$ & 300 & $0.23$ & conv. \\
+ &  & EM pesos & 2 & $3.8\cdot10^{-5}$ & $-14.889561$ & $1.7\cdot10^{-5}$ & $8.2\cdot10^{-3}$ & 0 & $8.2\cdot10^{-3}$ & 300 & $0.23$ & conv. \\
+ & esfera & Frank--Wolfe & 20000 & $0.46$ & $-14.872410$ & $0.014$ & $0.13$ & 0 & $0.12$ & 300 & $0.293$ & tope de iter. \\
+ &  & PDHG reinicios & 20000 & $0.71$ & $-14.880911$ & $12$ & $12$ & 0 & $2.6$ & 298 & $0.294$ & tope de iter. \\
+ &  & EM pesos & 7 & $1.2\cdot10^{-4}$ & $-14.872373$ & $7.7\cdot10^{-5}$ & $0.13$ & 0 & $0.12$ & 300 & $0.293$ & conv. \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Datos como átomos ($m=n=300$) en $d=5$ y $d=10$, semilla 0, donde una grilla no es factible. La familia separados no está definida para $d>3$ en el simulador. Métodos de pesos sobre los candidatos con parada en brecha de dualidad exacta (Proposición~\ref{prop:brecha}) $\le10^{-4}$ y tope de 20000 iteraciones; PDHG con reinicios es la variante de la Sección~\ref{sec:pdhg}. No hay brecha fina. Brecha m.-s.: $\max D_{\pi,X}-1$ en los puntos finales del ascenso de punto fijo $y\leftarrow\sum_iw_i(y)x_i/\sum_iw_i(y)$, $w_i(y)=\varphi_d(x_i-y)/P_\pi(x_i)$, desde cada dato y cada átomo con peso $>0.001$ (a lo más 2000 pasos por punto, parada cuando el paso mide menos de $10^{-7}$). El ascenso no decrece $D_{\pi,X}$, así que es una cota inferior de $\sup_yD_{\pi,X}(y)-1$ y no un certificado. M.-s. sin conv.: puntos de partida que seguían moviéndose al tope. Cota: $\log(1+b)$ con $b$ la mayor de las brechas estimadas, que es la cota de $\ell_X(\hat\pi)-\ell_X(\pi)$ de la Proposición~\ref{prop:gap} con el supremo estimado (así que tampoco es una cota garantizada). Átomos: pesos $>0.001$. SW$_1$: estimación sliced-$W_1$ a $\pi_0$ (200 direcciones; $\pi_0$ continua aproximada por 4000 muestras). Tiempo: solo los pasos, sin las métricas. En las 6 instancias, el mejor $\ell_X$ hallado menos el de cada método nunca supera su cota estimada.}\label{tab:atomos-datos-alto}
+\end{table}
+
+\begin{table}[htp]
+\centering
+\footnotesize
+\begin{adjustbox}{max width=\linewidth,max totalheight=.62\textheight}
+\begin{tabular}{@{}lllrrrrrrrrl@{}}
+\toprule
+Datos & Tol. & Fase 1 & Iter. f1 & Tiempo f1 (s) & Átomos & Newton conv. & Iter. Newton & Iter. $h\le1/2$ & Cert. & Tiempo total (s) & Fallas Newton \\
+\midrule
+separados ($d=1$) & $0.01$ & Frank--Wolfe & 100 (5/5) & $2.4\cdot10^{-3}$ & 14 (12--17) & 0/5 & --- & --- (0/5) & 0/5 & $0.02$ & 2 $p\to0$, 3 hes. \\
+ &  & PDHG reinicios & 154 (5/5) & $0.024$ & 4 (3--4) & 2/5 & 3 & 2 (2/5) & 1/5 & $0.028$ & 1 $p\to0$, 2 no conv. \\
+ & $1\cdot10^{-3}$ & Frank--Wolfe & 608 (5/5) & $0.019$ & 5 (3--6) & 2/5 & 4 & 3 (2/5) & 1/5 & $0.02$ & 1 hes., 2 no conv. \\
+ &  & PDHG reinicios & 1169 (5/5) & $0.088$ & 5 (3--5) & 3/5 & 6 & 5 (3/5) & 3/5 & $0.092$ & 2 $p\to0$ \\
+ & $1\cdot10^{-4}$ & Frank--Wolfe & 3606 (5/5) & $0.096$ & 5 (3--6) & 5/5 & 4 & 3 (5/5) & 5/5 & $0.097$ & --- \\
+ &  & PDHG reinicios & 9499 (4/5) & $0.41$ & 5 (3--6) & 4/5 & 4 & 3 (4/5) & 4/5 & $0.41$ & 1 $p\to0$ \\
+ & $1\cdot10^{-5}$ & Frank--Wolfe & 20000 (1/5) & $0.41$ & 5 (3--6) & 5/5 & 4 & 3 (5/5) & 5/5 & $0.41$ & --- \\
+ &  & PDHG reinicios & 11817 (4/5) & $0.45$ & 5 (3--6) & 4/5 & 4 & 3 (4/5) & 4/5 & $0.45$ & 1 no conv. \\
+cercanos ($d=1$) & $0.01$ & Frank--Wolfe & 33 (5/5) & $1.0\cdot10^{-3}$ & 18 (16--20) & 0/5 & --- & --- (0/5) & 0/5 & $0.024$ & 3 $p\to0$, 2 hes. \\
+ &  & PDHG reinicios & 147 (5/5) & $0.011$ & 2 (1--2) & 5/5 & 4 & 2 (5/5) & 0/5 & $0.012$ & --- \\
+ & $1\cdot10^{-3}$ & Frank--Wolfe & 205 (5/5) & $5.1\cdot10^{-3}$ & 14 (14--19) & 0/5 & --- & --- (0/5) & 0/5 & $0.026$ & 3 $p\to0$, 1 hes., 1 no conv. \\
+ &  & PDHG reinicios & 1332 (5/5) & $0.07$ & 2 (2--4) & 2/5 & 4 & 2 (2/5) & 0/5 & $0.07$ & 3 $p\to0$ \\
+ & $1\cdot10^{-4}$ & Frank--Wolfe & 1235 (5/5) & $0.03$ & 4 (3--6) & 3/5 & 5 & 4 (3/5) & 3/5 & $0.032$ & 2 $p\to0$ \\
+ &  & PDHG reinicios & 11582 (4/5) & $0.45$ & 3 (2--4) & 4/5 & 4 & 4 (4/5) & 3/5 & $0.45$ & 1 $p\to0$ \\
+ & $1\cdot10^{-5}$ & Frank--Wolfe & 8610 (5/5) & $0.17$ & 3 (3--4) & 5/5 & 4 & 3 (5/5) & 5/5 & $0.17$ & --- \\
+ &  & PDHG reinicios & 15589 (4/5) & $0.6$ & 3 (3--4) & 4/5 & 4 & 3 (4/5) & 4/5 & $0.61$ & 1 no conv. \\
+continua ($d=1$) & $0.01$ & Frank--Wolfe & 74 (5/5) & $1.6\cdot10^{-3}$ & 28 (19--34) & 0/5 & --- & --- (0/5) & 0/5 & $0.026$ & 2 $p\to0$, 3 hes. \\
+ &  & PDHG reinicios & 195 (5/5) & $0.022$ & 2 (1--3) & 4/5 & 2 & 2 (4/5) & 0/5 & $0.023$ & 1 $p\to0$ \\
+ & $1\cdot10^{-3}$ & Frank--Wolfe & 541 (5/5) & $0.015$ & 17 (6--19) & 0/5 & --- & --- (0/5) & 0/5 & $0.03$ & 3 $p\to0$, 2 hes. \\
+ &  & PDHG reinicios & 1407 (5/5) & $0.064$ & 4 (1--4) & 3/5 & 5 & 4 (3/5) & 1/5 & $0.069$ & 1 $p\to0$, 1 hes. \\
+ & $1\cdot10^{-4}$ & Frank--Wolfe & 3167 (5/5) & $0.085$ & 5 (4--7) & 3/5 & 4 & 3 (3/5) & 3/5 & $0.086$ & 1 $p\to0$, 1 no conv. \\
+ &  & PDHG reinicios & 5616 (5/5) & $0.29$ & 4 (3--5) & 3/5 & 4 & 3 (3/5) & 3/5 & $0.29$ & 1 $p\to0$, 1 hes. \\
+ & $1\cdot10^{-5}$ & Frank--Wolfe & 15370 (3/5) & $0.35$ & 5 (4--6) & 5/5 & 3 & 2 (5/5) & 5/5 & $0.35$ & --- \\
+ &  & PDHG reinicios & 8087 (5/5) & $0.37$ & 5 (4--6) & 5/5 & 4 & 3 (5/5) & 5/5 & $0.37$ & --- \\
+separados ($d=2$) & $0.01$ & Frank--Wolfe & 237 (5/5) & $0.012$ & 8 (7--9) & 1/5 & 5 & 5 (1/5) & 0/5 & $0.023$ & 3 $p\to0$, 1 div. \\
+ &  & PDHG reinicios & 1108 (5/5) & $0.098$ & 6 (4--7) & 1/5 & 6 & 5 (1/5) & 0/5 & $0.12$ & 4 $p\to0$ \\
+ & $1\cdot10^{-3}$ & Frank--Wolfe & 1821 (5/5) & $0.089$ & 8 (7--9) & 2/5 & 5 & 5 (2/5) & 0/5 & $0.095$ & 2 $p\to0$, 1 div. \\
+ &  & PDHG reinicios & 3808 (5/5) & $0.29$ & 8 (7--9) & 1/5 & 6 & 6 (1/5) & 0/5 & $0.3$ & 4 $p\to0$ \\
+ & $1\cdot10^{-4}$ & Frank--Wolfe & 11807 (5/5) & $0.59$ & 8 (7--9) & 3/5 & 6 & 5 (3/5) & 0/5 & $0.6$ & 1 $p\to0$, 1 div. \\
+ &  & PDHG reinicios & 9699 (3/5) & $0.73$ & 8 (8--9) & 1/5 & 6 & 5 (1/5) & 0/5 & $0.74$ & 3 $p\to0$, 1 hes. \\
+ & $1\cdot10^{-5}$ & Frank--Wolfe & 20000 (0/5) & $0.96$ & 8 (7--9) & 2/5 & 6 & 5 (2/5) & 0/5 & $0.96$ & 2 $p\to0$, 1 hes. \\
+ &  & PDHG reinicios & 20000 (2/5) & $1.4$ & 8 (8--9) & 1/5 & 6 & 5 (1/5) & 0/5 & $1.5$ & 3 $p\to0$, 1 hes. \\
+cercanos ($d=2$) & $0.01$ & Frank--Wolfe & 98 (5/5) & $4.8\cdot10^{-3}$ & 7 (5--8) & 0/5 & --- & --- (0/5) & 0/5 & $0.016$ & 5 $p\to0$ \\
+ &  & PDHG reinicios & 1932 (5/5) & $0.16$ & 3 (2--3) & 3/5 & 4 & 3 (3/5) & 0/5 & $0.16$ & 2 $p\to0$ \\
+ & $1\cdot10^{-3}$ & Frank--Wolfe & 491 (5/5) & $0.026$ & 5 (4--6) & 4/5 & 5 & 4 (4/5) & 4/5 & $0.028$ & 1 no conv. \\
+ &  & PDHG reinicios & 13012 (5/5) & $0.91$ & 5 (3--5) & 5/5 & 5 & 4 (5/5) & 4/5 & $0.91$ & --- \\
+ & $1\cdot10^{-4}$ & Frank--Wolfe & 2343 (5/5) & $0.11$ & 5 (4--5) & 4/5 & 4 & 4 (4/5) & 4/5 & $0.11$ & 1 $p\to0$ \\
+ &  & PDHG reinicios & 20000 (1/5) & $1.5$ & 5 (4--5) & 5/5 & 5 & 4 (5/5) & 5/5 & $1.5$ & --- \\
+ & $1\cdot10^{-5}$ & Frank--Wolfe & 18882 (4/5) & $0.93$ & 5 (4--5) & 4/5 & 5 & 4 (4/5) & 4/5 & $0.93$ & 1 $p\to0$ \\
+ &  & PDHG reinicios & 20000 (0/5) & $1.5$ & 5 (4--5) & 5/5 & 5 & 4 (5/5) & 5/5 & $1.5$ & --- \\
+continua ($d=2$) & $0.01$ & Frank--Wolfe & 381 (5/5) & $0.018$ & 11 (9--13) & 0/5 & --- & --- (0/5) & 0/5 & $0.021$ & 5 hes. \\
+ &  & PDHG reinicios & 1156 (5/5) & $0.11$ & 10 (6--16) & 1/5 & 9 & 8 (1/5) & 0/5 & $0.11$ & 4 hes. \\
+ & $1\cdot10^{-3}$ & Frank--Wolfe & 2702 (5/5) & $0.13$ & 14 (11--16) & 3/5 & 5 & 4 (3/5) & 1/5 & $0.13$ & 2 hes. \\
+ &  & PDHG reinicios & 4490 (5/5) & $0.33$ & 13 (11--16) & 1/5 & 9 & 8 (1/5) & 0/5 & $0.35$ & 2 $p\to0$, 1 div., 1 hes. \\
+ & $1\cdot10^{-4}$ & Frank--Wolfe & 20000 (1/5) & $0.96$ & 14 (11--16) & 1/5 & 5 & 4 (1/5) & 0/5 & $0.97$ & 2 $p\to0$, 1 hes., 1 no conv. \\
+ &  & PDHG reinicios & 10344 (5/5) & $0.74$ & 14 (11--16) & 1/5 & 5 & 4 (1/5) & 0/5 & $0.77$ & 3 $p\to0$, 1 div. \\
+ & $1\cdot10^{-5}$ & Frank--Wolfe & 20000 (0/5) & $0.95$ & 14 (11--16) & 1/5 & 5 & 4 (1/5) & 0/5 & $0.96$ & 2 $p\to0$, 1 hes., 1 no conv. \\
+ &  & PDHG reinicios & 14093 (5/5) & $1$ & 14 (11--16) & 2/5 & 6 & 6 (2/5) & 1/5 & $1$ & 2 hes., 1 no conv. \\
+esfera ($d=2$) & $0.01$ & Frank--Wolfe & 459 (5/5) & $0.025$ & 11 (8--14) & 0/5 & --- & --- (0/5) & 0/5 & $0.033$ & 2 $p\to0$, 1 div., 2 hes. \\
+ &  & PDHG reinicios & 375 (5/5) & $0.05$ & 11 (8--12) & 0/5 & --- & --- (0/5) & 0/5 & $0.058$ & 1 $p\to0$, 2 div., 1 hes., 1 no conv. \\
+ & $1\cdot10^{-3}$ & Frank--Wolfe & 3979 (5/5) & $0.21$ & 13 (13--16) & 0/5 & --- & --- (0/5) & 0/5 & $0.21$ & 2 $p\to0$, 3 hes. \\
+ &  & PDHG reinicios & 2023 (5/5) & $0.19$ & 13 (12--15) & 1/5 & 12 & 11 (1/5) & 0/5 & $0.2$ & 1 $p\to0$, 3 hes. \\
+ & $1\cdot10^{-4}$ & Frank--Wolfe & 20000 (0/5) & $0.97$ & 15 (13--16) & 0/5 & --- & --- (0/5) & 0/5 & $0.98$ & 4 hes., 1 no conv. \\
+ &  & PDHG reinicios & 6634 (4/5) & $0.5$ & 14 (13--16) & 0/5 & --- & --- (0/5) & 0/5 & $0.5$ & 4 hes., 1 no conv. \\
+ & $1\cdot10^{-5}$ & Frank--Wolfe & 20000 (0/5) & $0.96$ & 15 (13--16) & 0/5 & --- & --- (0/5) & 0/5 & $0.97$ & 4 hes., 1 no conv. \\
+ &  & PDHG reinicios & 10149 (4/5) & $1.1$ & 15 (13--16) & 0/5 & --- & --- (0/5) & 0/5 & $1.1$ & 1 div., 4 hes. \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Tubería fase 1 $\to$ fusión $\to$ Newton con dos fases 1: Frank--Wolfe y PDHG con reinicios (Sección~\ref{sec:pdhg}), cada una desde su punto inicial habitual hasta brecha de dualidad exacta (Proposición~\ref{prop:brecha}) $\le$ Tol. o 20000 iteraciones. $d=1$: $n=500$, grilla de 200 puntos; $d=2$: $n=400$, grilla de $25^2$; semillas 0 a 4 (muestras distintas). Fusión: pesos $>0.001$ y corridas de vecinos en la grilla en $d=1$ (Teorema~\ref{teo:fusion}); en $d=2$ agrupamiento por distancia con umbral $1.01$ veces la diagonal de la celda (heurístico). Newton: pasos puros en $(s,y)$ sobre $\tilde\ell$, a lo más 50, convergido si el último paso mide menos de $10^{-8}$. Iter. f1: mediana de iteraciones y cuántas semillas llegan a Tol. Átomos: mediana (mínimo--máximo) tras la fusión. Iter. Newton: mediana entre las que convergen. Iter. $h\le1/2$: mediana de la primera iteración en que pasa el test de la Proposición~\ref{prop:kant}, entre las semillas en que pasa (cuántas). Cert.: Newton convergió y $\max D_{\pi,X}-1\le10^{-6}$ tanto en la grilla fina (2001 puntos en $d=1$, $101^2$ en $d=2$) como en los puntos finales del ascenso de punto fijo de $D_{\pi,X}$ desde cada dato y cada átomo (el de la Tabla~\ref{tab:atomos-datos}); el supremo es estimado, así que es un certificado aproximado. Tiempo total: mediana de fase 1 + fusión + Newton, solo pasos. Fallas Newton: div.\ diverge, hes.\ hessiano singular, $p\to0$ un peso tiende a 0, no conv.\ sin convergencia en el tope.}\label{tab:tuberia}
+\end{table}
